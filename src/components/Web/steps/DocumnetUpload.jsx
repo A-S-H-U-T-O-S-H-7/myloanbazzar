@@ -6,6 +6,7 @@ import { BeatLoader } from 'react-spinners';
 import { DocumentUploadSchema } from '../validations/UserRegistrationValidations';
 import { useUser } from '@/lib/UserRegistrationContext';
 import { useAuth } from '@/lib/AuthContext';
+import { userRequest } from '@/utils/userAxiosInstance';
 import { Upload, FileText, ChevronLeft, ChevronRight, CheckCircle, X, AlertCircle, Zap, Clock } from 'lucide-react';
 import imageCompression from 'browser-image-compression';
 
@@ -21,8 +22,7 @@ function DocumentUpload() {
         loader,
         setLoader,
         errorMessage,
-        setErrorMessage,
-        token
+        setErrorMessage
     } = useUser();
     const { user } = useAuth();
 
@@ -269,20 +269,17 @@ function DocumentUpload() {
             const downloadURL = await getDownloadURL(uploadResult.ref);
             
             // Step 2: Save filename to your API
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/form`, {
+            const response = await userRequest({
                 method: "POST",
-                headers: { 
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify({
+                url: "/user/form",
+                data: {
                     step: 5,
                     upload: config.apiValue,
                     filename: randomFileName
-                }),
+                },
             });
 
-            const result = await response.json();
+            const result = response.data || {};
 
             if (response.ok && result.success) {
                 setUploadStatus(prev => ({
@@ -483,7 +480,8 @@ function DocumentUpload() {
     };
 
     const handleOpenAggregator = async () => {
-        if (!token || isOpeningAggregator) return;
+        // Logged in = AuthContext loaded the user with the HttpOnly cookie session.
+        if (!user || isOpeningAggregator) return;
 
         setIsOpeningAggregator(true);
         setErrorMessage('');
@@ -494,15 +492,9 @@ function DocumentUpload() {
             let applicationId = user?.application_id || user?.applicationId;
 
             if (!applicationId) {
-                const userResponse = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/me`, {
-                    signal: controller.signal,
-                    headers: {
-                        Accept: 'application/json',
-                        Authorization: `Bearer ${token}`
-                    }
-                });
+                const userResponse = await userRequest({ method: 'GET', url: '/user/me', signal: controller.signal });
                 if (!userResponse.ok) throw new Error('Could not load your application ID. Please try again.');
-                const userResult = await userResponse.json();
+                const userResult = userResponse.data;
                 const currentUser = userResult?.user || userResult?.data || userResult;
                 applicationId = currentUser?.application_id || currentUser?.applicationId;
             }
@@ -511,20 +503,16 @@ function DocumentUpload() {
                 throw new Error('Application ID is not available yet. Please try again later.');
             }
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/aggregator`, {
+            const response = await userRequest({
                 method: 'POST',
+                url: '/user/aggregator',
                 signal: controller.signal,
-                headers: {
-                    Accept: 'application/json',
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
+                data: {
                     id: Number(applicationId),
                     return_url: new URL('/aggregator?success=1', window.location.origin).href
-                })
+                }
             });
-            const result = await response.json().catch(() => null);
+            const result = response.data || null;
             if (!response.ok || !result?.success || !result?.onboard_url) {
                 throw new Error(typeof result?.message === 'string' && result.message.trim()
                     ? result.message
@@ -537,7 +525,7 @@ function DocumentUpload() {
             }
             setAggregatorUrl(onboardUrl.href);
         } catch (error) {
-            setErrorMessage(error?.name === 'AbortError'
+            setErrorMessage(error?.name === 'AbortError' || error?.code === 'ERR_CANCELED'
                 ? 'The bank connection request timed out. Please try again.'
                 : error?.message || 'Could not open the bank aggregator. Please try again.');
         } finally {
@@ -618,7 +606,7 @@ function DocumentUpload() {
                                 </div>
                             ) : isCurrentlyUploading ? (
                                 <div className="w-5 h-5 flex items-center justify-center">
-                                    <BeatLoader color="#14b8a6" size={4} />
+                                    <BeatLoader color="#e3680c" size={4} />
                                 </div>
                             ) : status?.status === 'success' ? (
                                 <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
@@ -797,7 +785,7 @@ function DocumentUpload() {
                                                         ref={aggregatorButtonRef}
                                                         type="button"
                                                         onClick={handleOpenAggregator}
-                                                        disabled={isOpeningAggregator || !token || aggregatorReturned}
+                                                        disabled={isOpeningAggregator || !user || aggregatorReturned}
                                                         className={`inline-flex items-center justify-center gap-2 px-6 py-3 text-white font-semibold rounded-xl shadow-md transition-all duration-200 disabled:cursor-not-allowed ${aggregatorReturned
                                                             ? 'bg-green-600'
                                                             : 'cursor-pointer bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 hover:shadow-lg disabled:opacity-50'}`}

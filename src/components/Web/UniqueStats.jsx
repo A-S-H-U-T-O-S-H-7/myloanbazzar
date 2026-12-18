@@ -28,9 +28,9 @@ export default function UniqueStats() {
           />
           <defs>
             <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#6366f1" />
-              <stop offset="50%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#ec4899" />
+              <stop offset="0%" stopColor="#e43a13" />
+              <stop offset="50%" stopColor="#e43a13" />
+              <stop offset="100%" stopColor="#e43a13" />
             </linearGradient>
           </defs>
         </svg>

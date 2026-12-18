@@ -9,9 +9,9 @@ export default function BackgroundElements() {
                 <path d="M 60 0 L 0 0 0 60" fill="none" stroke="currentColor" strokeWidth="1"/>
               </pattern>
               <linearGradient id="circleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.4" />
-                <stop offset="50%" stopColor="#8b5cf6" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.2" />
+                <stop offset="0%" stopColor="#e3680c" stopOpacity="0.4" />
+                <stop offset="50%" stopColor="#e43a13" stopOpacity="0.3" />
+                <stop offset="100%" stopColor="#e2a805" stopOpacity="0.2" />
               </linearGradient>
             </defs>
             <rect width="100%" height="100%" fill="url(#grid)" className="text-slate-300" />

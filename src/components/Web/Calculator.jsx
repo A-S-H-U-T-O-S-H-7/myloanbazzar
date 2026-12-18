@@ -27,7 +27,7 @@ export default function Calculator() {
   ];
 
   return (
-    <div className=" py-10 px-4 md:px-20 bg-[#f8fffb]">
+    <div className=" py-10 px-4 md:px-20 bg-[#fff6ee]">
       <div className="text-center pb-10">
         <h3 className="text-2xl md:text-3xl font-semibold pb-3 ">Loan Calculator</h3>
         <p className="text-gray-700 text-base text-center md:text-lg">Get a Clear View of Your Loan Costs</p>
@@ -121,7 +121,7 @@ export default function Calculator() {
   [&::-moz-range-thumb]:bg-teal-600
   [&::-moz-range-thumb]:rounded-full"
               style={{
-                background: `linear-gradient(to right, #14b8a6 0%, #14b8a6 ${(amount -
+                background: `linear-gradient(to right, #e3680c 0%, #e3680c ${(amount -
                   3000) /
                   (50000 - 3000) *
                   100}%, #e5e7eb ${(amount - 3000) /
@@ -165,7 +165,7 @@ export default function Calculator() {
   [&::-moz-range-thumb]:bg-teal-600
   [&::-moz-range-thumb]:rounded-full"
               style={{
-                background: `linear-gradient(to right, #14b8a6 0%, #14b8a6 ${(days -
+                background: `linear-gradient(to right, #e3680c 0%, #e3680c ${(days -
                   91) /
                   (365 - 91) *
                   100}%, #e5e7eb ${(days - 91) /
@@ -199,7 +199,7 @@ export default function Calculator() {
                 aria-hidden="true"
                 className="pointer-events-none absolute left-[22px] right-[22px] top-5 h-1 rounded-full"
                 style={{
-                  background: `linear-gradient(to right, #14b8a6 0%, #14b8a6 ${(dailyInterestRate - 0.1) / 0.4 * 100}%, #e5e7eb ${(dailyInterestRate - 0.1) / 0.4 * 100}%, #e5e7eb 100%)`
+                  background: `linear-gradient(to right, #e3680c 0%, #e3680c ${(dailyInterestRate - 0.1) / 0.4 * 100}%, #e5e7eb ${(dailyInterestRate - 0.1) / 0.4 * 100}%, #e5e7eb 100%)`
                 }}
               />
               {[0.1, 0.2, 0.3, 0.4, 0.5].map(rate => (

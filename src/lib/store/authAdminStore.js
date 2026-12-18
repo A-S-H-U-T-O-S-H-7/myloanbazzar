@@ -3,13 +3,20 @@ import api from "@/utils/axiosInstance";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-const encodeToken = (token) => (token ? btoa(token) : null);
-const decodeToken = (encoded) => (encoded ? atob(encoded) : null);
+// The access and refresh tokens are HttpOnly cookies set by the backend (/crm/login,
+// /crm/refresh). JavaScript never sees or stores them; the browser sends them itself.
+const signedOutState = {
+  user: null,
+  permissions: null,
+  isAuthenticated: false,
+  loading: false,
+  initializing: false,
+  error: null,
+};
 
 export const useAdminAuthStore = create(
   persist(
     (set, get) => ({
-      token: null,
       user: null,
       permissions: null,
       isAuthenticated: false,
@@ -39,16 +46,40 @@ export const useAdminAuthStore = create(
           }
           
           const { permissions, ...userWithoutPermissions } = adminData;
-          
-          // Ensure token exists
-          if (!res.token && !res.data?.token) {
-            throw new Error("No token received");
+
+          // No permissions row for this admin: every CRM page would be refused, so say so
+          // instead of staying on the login page, and end the session just created.
+          if (!permissions) {
+            api.post("/crm/logout").catch(() => {});
+            set({
+              ...signedOutState,
+              error: "Your account has no CRM permissions assigned. Please ask an administrator to set your permissions in Manage Admin.",
+            });
+            return false;
           }
-          
-          const token = res.token || res.data?.token;
-          
+
+          // No token in the body: the backend has set the HttpOnly auth cookies. Check the
+          // browser kept them before opening the CRM, else every page would bounce to login.
+          try {
+            await api.get("/crm/me", { _skipAuthRedirect: true });
+          } catch (meError) {
+            if (meError.response?.status === 401) {
+              console.error(
+                "Login succeeded but the session cookie was not stored. The API sends its auth " +
+                "cookies with SameSite=Strict, which a browser drops when this page is on a " +
+                "different site. Set AUTH_COOKIE_SAMESITE=none on the API server."
+              );
+              set({
+                ...signedOutState,
+                error: "Login succeeded, but your browser did not keep the login cookie, so the dashboard cannot open. Please contact support.",
+              });
+              return false;
+            }
+            throw meError;
+          }
+
+          // Session cookie works.
           set({
-            token: encodeToken(token),
             user: userWithoutPermissions,
             permissions: permissions,
             isAuthenticated: true,
@@ -62,19 +93,13 @@ export const useAdminAuthStore = create(
         } catch (err) {
           console.error("Login error:", err);
           
-          // Extract meaningful error message
+          // Show the server's own message when it sent one; generic texts only as fallback.
+          const serverMessage = err.response?.data?.message || err.response?.data?.error;
           let errorMessage = "Login failed. Please try again.";
-          
-          if (err.response?.data?.message) {
-            errorMessage = err.response.data.message;
-          } else if (err.response?.data?.error) {
-            errorMessage = err.response.data.error;
-          } else if (err.message) {
-            errorMessage = err.message;
-          }
-          
-          // Check for specific error types
-          if (err.code === 'ECONNABORTED') {
+
+          if (serverMessage) {
+            errorMessage = serverMessage;
+          } else if (err.code === 'ECONNABORTED') {
             errorMessage = "Request timeout. Please check your connection.";
           } else if (err.message?.includes('Network Error')) {
             errorMessage = "Network error. Please check your internet connection.";
@@ -82,32 +107,29 @@ export const useAdminAuthStore = create(
             errorMessage = "Invalid username or password.";
           } else if (err.response?.status === 403) {
             errorMessage = "Access denied. Please contact administrator.";
+          } else if (err.message) {
+            errorMessage = err.message;
           }
           
-          set({
-            token: null,
-            user: null,
-            permissions: null,
-            isAuthenticated: false,
-            error: errorMessage,
-            loading: false, 
-            initializing: false,
-          });
-          
-          return false; 
+          set({ ...signedOutState, error: errorMessage });
+
+          return false;
         }
       },
-      
+
+      // Ends the session on the server (revokes the refresh token, clears the cookies)
+      // and signs out locally right away.
       logout: () => {
-        set({
-          token: null,
-          user: null,
-          permissions: null,
-          isAuthenticated: false,
-          loading: false,
-          initializing: false,
-          error: null,
+        const request = api.post("/crm/logout").catch((err) => {
+          console.error("Logout request failed:", err);
         });
+        get().clearSession();
+        return request;
+      },
+
+      // Local sign-out only (used when the server has already ended the session).
+      clearSession: () => {
+        set({ ...signedOutState });
       },
       
       setUser: (user) => set({ user }),
@@ -128,15 +150,12 @@ export const useAdminAuthStore = create(
       
       resetError: () => set({ error: null }),
       
-      getToken: () => {
-        const encoded = get().token;
-        return decodeToken(encoded);
-      },
+      // Kept for existing callers: the token is an HttpOnly cookie and cannot be read here.
+      getToken: () => null,
 
       refreshUser: async () => {
         try {
-          const token = get().getToken();
-          if (!token) {
+          if (!get().isAuthenticated) {
             set({ initializing: false, loading: false });
             return;
           }
@@ -182,13 +201,23 @@ export const useAdminAuthStore = create(
     }),
     {
       name: "admin-auth",
+      // Only profile data is kept in localStorage, never a token.
       partialize: (state) => ({
-        token: state.token,
         user: state.user,
         permissions: state.permissions,
         isAuthenticated: state.isAuthenticated,
       }),
-      
+
+      // v0 stored the token in localStorage. Those sessions have no auth cookies, so drop the
+      // stored token and ask for a fresh login.
+      version: 1,
+      migrate: (persistedState, version) => {
+        if (version < 1) {
+          return { ...signedOutState };
+        }
+        return persistedState;
+      },
+
       onRehydrateStorage: () => (state) => {
         if (state) {
           state.loading = false;

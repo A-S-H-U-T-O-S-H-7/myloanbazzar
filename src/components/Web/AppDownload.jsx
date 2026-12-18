@@ -6,7 +6,7 @@ function AppDownload() {
   const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.atdmoney.quick";
 
   return (
-    <div className="relative flex flex-col md:flex-row justify-evenly items-center py-6 md:py-10 px-4 md:px-10 bg-[#F4FAFF] overflow-hidden">
+    <div className="relative flex flex-col md:flex-row justify-evenly items-center py-6 md:py-10 px-4 md:px-10 bg-[#FFF6EE] overflow-hidden">
       {/* Enhanced Decorative Bubble Elements */}
       {/* Large gradient bubble in top right */}
       <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-gradient-to-bl from-purple-400 via-blue-300 to-pink-200  transform translate-x-20 -translate-y-20"></div>
@@ -49,7 +49,7 @@ function AppDownload() {
             alt="QR code to download app"
             width={240}
             height={240}
-            className="object-contain bg-[#e1effa] rounded-md hidden md:block"
+            className="object-contain bg-[#ffead5] rounded-md hidden md:block"
             priority
           />
           

@@ -26,8 +26,8 @@ function MobileInputForm({ phoneData, onSendOTP, loader, errorMessage }) {
                             <div className="absolute top-3 left-1/2 transform -translate-x-1/2">
                                 <div>
                                     <img
-                                        src="/atdlogo.png"
-                                        alt="ATD Money logo"
+                                        src="/myloanbazar_logo.png"
+                                        alt="MyLoan Bazar logo"
                                         className="w-15 h-15 object-contain bg-white p-1 rounded-full shadow-lg"
                                     />
                                 </div>

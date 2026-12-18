@@ -579,7 +579,7 @@ export const createLedgerHTML = (ledgerData, applicationId, applicantData = null
         <div class="header">
           <div class="logo-container">
             <div class="logo">
-              <img src="/atdlogo.png" alt="ATD" onerror="this.parentElement.innerHTML='<div style=\\'font-weight:bold;font-size:16px;color:#10b981;padding:10px\\'>ATD</div>'">
+              <img src="/myloanbazar_logo.png" alt="MyLoan Bazar" onerror="this.parentElement.innerHTML='<div style=\\'font-weight:bold;font-size:16px;color:#E3680C;padding:10px\\'>MyLoan Bazar</div>'">
             </div>
           </div>
           <h1>Manage Ledger - ATD Money Admin</h1>

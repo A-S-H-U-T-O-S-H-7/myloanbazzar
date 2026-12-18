@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { ChevronRight, X } from 'lucide-react';
 import { BeatLoader } from 'react-spinners';
 import { TokenManager } from '@/utils/tokenManager';
+import { userRequest } from '@/utils/userAxiosInstance';
 
 const validApplicationId = (value) => {
   const id = Number(value);
@@ -65,8 +66,8 @@ export default function BankAggregatorConnection({
   const handleOpenAggregator = async () => {
     if (isOpening) return;
 
-    const token = TokenManager.getToken()?.token;
-    if (!token) {
+    // The session is the HttpOnly cookie; this only checks that a login happened.
+    if (!TokenManager.hasUserSession()) {
       setErrorMessage('Your session has expired. Please sign in again.');
       return;
     }
@@ -81,24 +82,16 @@ export default function BankAggregatorConnection({
       if (onBeforeOpen) {
         id = validApplicationId(await onBeforeOpen());
       }
-      const apiBase = process.env.NEXT_PUBLIC_ATD_API || 'https://live.atdmoney.com';
-
       // The apply response may not carry the new id. Then read it from the profile,
       // retrying a few times while the profile still points at the previous loan.
       const previousId = validApplicationId(previousApplicationId);
       for (let attempt = 0; !id && attempt < 3; attempt += 1) {
         if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 2000));
-        const userResponse = await fetch(`${apiBase}/api/user/me`, {
-          signal: controller.signal,
-          headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const userResponse = await userRequest({ method: 'GET', url: '/user/me', signal: controller.signal });
         if (!userResponse.ok) {
           throw new Error('Could not load your new application. Please try again.');
         }
-        const userResult = await userResponse.json();
+        const userResult = userResponse.data;
         const currentUser = userResult?.user || userResult?.data || userResult;
         const profileId = validApplicationId(
           currentUser?.application_id || currentUser?.applicationId
@@ -113,20 +106,16 @@ export default function BankAggregatorConnection({
         throw new Error('The new application is still being prepared. Please try again shortly.');
       }
 
-      const response = await fetch(`${apiBase}/api/user/aggregator`, {
+      const response = await userRequest({
         method: 'POST',
+        url: '/user/aggregator',
         signal: controller.signal,
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+        data: {
           id,
           return_url: new URL('/aggregator?success=1', window.location.origin).href,
-        }),
+        },
       });
-      const result = await response.json().catch(() => null);
+      const result = response.data || null;
       if (!response.ok || !result?.success || !result?.onboard_url) {
         throw new Error(
           result?.message || 'Could not open the bank aggregator. Please try again.'
@@ -144,7 +133,7 @@ export default function BankAggregatorConnection({
       setAggregatorUrl(onboardUrl.href);
     } catch (error) {
       setErrorMessage(
-        error?.name === 'AbortError'
+        error?.name === 'AbortError' || error?.code === 'ERR_CANCELED'
           ? 'The bank connection request timed out. Please try again.'
           : error?.message || 'Could not open the bank aggregator. Please try again.'
       );

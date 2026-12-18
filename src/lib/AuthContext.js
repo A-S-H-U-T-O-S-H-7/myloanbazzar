@@ -1,6 +1,9 @@
 "use client";
 import { createContext, useContext, useState, useEffect } from "react";
 import { TokenManager } from '@/utils/tokenManager';
+import userApi from '@/utils/userAxiosInstance';
+
+const getUserFromResponse = (result) => result?.user || result?.data || result;
 
 const AuthContext = createContext({
   user: null,
@@ -16,38 +19,21 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // The session is the HttpOnly cookie: /user/me tells whether it is valid.
   const fetchUserData = async () => {
     setLoading(true);
-    const tokenData = TokenManager.getToken();
-    const token = tokenData.token;
 
-    if (!token) {
+    if (!TokenManager.hasUserSession()) {
       setUser(null);
       setLoading(false);
       return;
     }
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_ATD_API}/api/user/me`, 
-        {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
-
-      if (response.ok) {
-        const result = await response.json();
-        setUser(result.user || result.data || result);
-      } else {
-        console.warn("/me API failed, clearing tokens");
-        TokenManager.clearAllTokens();
-        setUser(null);
-      }
+      const result = await userApi.get("/user/me");
+      setUser(getUserFromResponse(result));
     } catch (error) {
-      console.error("Error fetching user:", error);
+      console.warn("/me API failed, clearing session", error);
       TokenManager.clearAllTokens();
       setUser(null);
     } finally {
@@ -55,45 +41,30 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Called after /user/login/verify succeeded; the backend has set the HttpOnly cookies.
+  // `token` is no longer used (browsers never receive it) and is kept for existing callers.
   const login = async (userData, token) => {
     try {
-      // 1. Store token with login data (as backup)
-      TokenManager.setUserToken(token, userData);
-      
-      // 2. Immediately fetch fresh data from /me API
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_ATD_API}/api/user/me`, 
-        {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
+      TokenManager.setUserSession(userData);
 
-      if (response.ok) {
-        const result = await response.json();
-        const freshUserData = result.user || result.data || result;
-        setUser(freshUserData);
-        console.log("User logged in with fresh /me data:", freshUserData);
-      } else {
-        console.warn("/me API failed, using login data");
-        setUser(userData);
-      }
-      
+      // Confirms the cookie session works and loads fresh profile data.
+      const result = await userApi.get("/user/me");
+      setUser(getUserFromResponse(result));
       setLoading(false);
       return true;
     } catch (error) {
       console.error("Login error:", error);
-      setUser(userData);
+      TokenManager.clearAllTokens();
+      setUser(null);
       setLoading(false);
       return false;
     }
   };
 
+  // `token` is no longer used: the session is the HttpOnly cookie set by the backend.
   const completeRegistration = async (token, userData) => {
     try {
-      TokenManager.setUserToken(token, userData);
+      TokenManager.setUserSession(userData);
       setUser(userData);
       setLoading(false);
       console.log("Registration completed:", userData);
@@ -106,21 +77,11 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      const tokenData = TokenManager.getToken();
-      const token = tokenData.token;
-
-      if (token) {
-        try {
-          await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/logout`, {
-            method: "POST",
-            headers: {
-              Accept: "application/json",
-              Authorization: `Bearer ${token}`
-            }
-          });
-        } catch (apiError) {
-          console.warn("Logout API call failed:", apiError);
-        }
+      // Ends the session on the server and clears the HttpOnly cookies.
+      try {
+        await userApi.post("/user/logout");
+      } catch (apiError) {
+        console.warn("Logout API call failed:", apiError);
       }
 
       TokenManager.clearAllTokens();
@@ -137,9 +98,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    
-    const tokenData = TokenManager.getToken();
-    if (tokenData.token && !user) {
+    // Tokens from the old login must not stay in localStorage.
+    TokenManager.purgeLegacyTokens();
+
+    if (TokenManager.hasUserSession() && !user) {
       fetchUserData();
     } else {
       setLoading(false);

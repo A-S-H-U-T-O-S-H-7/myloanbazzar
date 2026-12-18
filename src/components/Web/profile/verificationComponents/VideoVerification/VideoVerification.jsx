@@ -1,9 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FaUserCheck } from 'react-icons/fa';
-import { TokenManager } from '@/utils/tokenManager';
 import { storage } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import axios from 'axios';
+import userApi from '@/utils/userAxiosInstance';
 import RecordingModal from './RecordingModal';
 import ConfirmationModal from './ConfirmationModal';
 import OptionsModal from './OptionsModal'; 
@@ -481,26 +480,14 @@ const VideoVerification = ({ enabled, completed, VerificationIcon, VerificationB
 
   const updateVideoInAPI = async (filename) => {
     try {
-      const tokenData = TokenManager.getToken();
-      const userToken = tokenData.token;
-      
-      if (!userToken) {
-        throw new Error('Please login again');
-      }
-
-      const response = await axios.put(
-        `https://live.atdmoney.com/api/user/video/${user.application_id}`,
+      // Cookie session (HttpOnly). _fullResponse keeps the axios response shape used below.
+      const response = await userApi.put(
+        `/user/video/${user.application_id}`,
         { 
           video: filename,
           video_status: 1
         },
-        {
-          headers: {
-            'Accept': 'application/json',
-            'Authorization': `Bearer ${userToken}`,
-            'Content-Type': 'application/json'
-          }
-        }
+        { _fullResponse: true }
       );
 
       if (response.data.success) {

@@ -169,9 +169,9 @@ const ReviewCard = ({ review }) => {
             <div className="flex items-center space-x-2 mb-2">
               <div className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center">
               <img 
-                  src="/atdlogo.png" 
-                  alt="User" 
-                  className="w-full h-full rounded-full object-cover"
+                  src="/myloanbazar_logo.png" 
+                  alt="MyLoan Bazar logo" 
+                  className="w-full h-full rounded-full object-contain"
                 />              </div>
               <span className="text-sm font-semibold     text-emerald-700">
                 ATD Money

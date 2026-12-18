@@ -18,10 +18,10 @@ function Footer() {
                 <Link href={"/"}>
                   <div className=" p-2 rounded-lg">
                     <Image
-                      src="/atdlogo.png"
-                      alt="ATD Money Logo"
-                      width={240}
-                      height={240}
+                      src="/myloanbazar_logo.png"
+                      alt="MyLoan Bazar logo"
+                      width={246}
+                      height={282}
                       className="object-contain w-18 md:w-17"
                       priority
                     />

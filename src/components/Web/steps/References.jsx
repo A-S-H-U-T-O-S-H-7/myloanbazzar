@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Formik, Form, FieldArray, Field, ErrorMessage } from "formik";
 import { ReferencesSchema } from '../validations/UserRegistrationValidations';
 import { useUser } from '@/lib/UserRegistrationContext';
+import { userRequest } from '@/utils/userAxiosInstance';
 import { Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/AuthContext';
@@ -29,8 +30,7 @@ function References() {
     setLoader,
     errorMessage,
     setErrorMessage,
-    phoneData,
-    token 
+    phoneData
   } = useUser();
 
   // Default relations for each reference
@@ -51,17 +51,9 @@ function References() {
       
       const apiPayload = transformToApiFormat(values, phoneData);
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/form`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify(apiPayload),
-      });
+      const response = await userRequest({ method: "POST", url: "/user/form", data: apiPayload });
 
-      const result = await response.json();
+      const result = response.data || {};
 
       if (response.ok && result.success) {
         localStorage.setItem('showCongratulations', 'true');

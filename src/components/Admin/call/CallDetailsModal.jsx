@@ -289,8 +289,8 @@ const CallDetailsModal = ({
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow border">
               <img 
-                src="/atdlogo.png" 
-                alt="ATD Finance" 
+                src="/myloanbazar_logo.png" 
+                alt="MyLoan Bazar logo" 
                 className="w-10 h-10 object-contain"
                 onError={(e) => {
                   e.target.style.display = 'none';

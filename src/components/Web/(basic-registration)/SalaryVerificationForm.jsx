@@ -71,7 +71,7 @@ function SalariedCheck({ onNext, onError }) {
 
     return (
         <>
-            <div className="bg-gradient-to-r from-[#cef8f8] to-[#e1fefe] min-h-screen flex items-center justify-center px-4 py-8">
+            <div className="bg-gradient-to-r from-[#fff6c2] to-[#fffce8] min-h-screen flex items-center justify-center px-4 py-8">
                 <div className="w-full px-0 md:px-16 lg:px-20  mx-auto">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-center">
                         

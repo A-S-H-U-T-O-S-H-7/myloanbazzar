@@ -4,7 +4,20 @@ import MobileLoginInput from './MobileInput';
 import LoginOtpVerification from './OtpVerification';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/AuthContext';
-import { TokenManager } from '@/utils/tokenManager';
+import userApi from '@/utils/userAxiosInstance';
+
+// POST to a login endpoint. A server answer (even 4xx/5xx) is returned as its JSON body so
+// its message can be shown; only a network failure throws.
+const postLogin = async (url, body) => {
+    try {
+        return await userApi.post(url, body);
+    } catch (error) {
+        if (error.response?.data) {
+            return error.response.data;
+        }
+        throw error;
+    }
+};
 
 function MobileLogin() {
     const [phoneData, setPhoneData] = useState({
@@ -90,19 +103,10 @@ function MobileLogin() {
             setLoader(true);
             setErrorMessage("");
             
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/login/otp`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                }, 
-                body: JSON.stringify({ 
-                    provider: 1,
-                    mobile: parseInt(values.phoneNumber)
-                }),
+            const result = await postLogin("/user/login/otp", {
+                provider: 1,
+                mobile: parseInt(values.phoneNumber)
             });
-
-            const result = await response.json();
 
             if (result.success) {
                 setPhoneData({ ...phoneData, phoneNumber: values.phoneNumber });
@@ -126,29 +130,18 @@ function MobileLogin() {
     setLoader(true);
     setErrorMessage("");
     
-    const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/login/verify`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      body: JSON.stringify({
-        provider: 1,
-        mobile: parseInt(phoneData.phoneNumber),
-        otp: values.phoneOtp
-      }),
+    // On success the backend sets the HttpOnly access/refresh cookies (no token in the body).
+    const result = await postLogin("/user/login/verify", {
+      provider: 1,
+      mobile: parseInt(phoneData.phoneNumber),
+      otp: values.phoneOtp
     });
-
-    const result = await response.json();
 
     if (result.success) {
       const userData = result.user || result.data || result;
-      const token = result.token || result.access_token;
 
-      if (token && userData) {
-        TokenManager.setUserToken(token, userData);
-        
-        const loginSuccess = await login(userData, token);
+      if (userData) {
+        const loginSuccess = await login(userData);
 
         if (loginSuccess) {
           setTimeout(() => {
@@ -185,19 +178,10 @@ function MobileLogin() {
             setLoader(true);
             setErrorMessage("");
             
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/login/otp`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                body: JSON.stringify({ 
-                    provider: 1,
-                    mobile: parseInt(phoneData.phoneNumber)
-                }),
+            const result = await postLogin("/user/login/otp", {
+                provider: 1,
+                mobile: parseInt(phoneData.phoneNumber)
             });
-
-            const result = await response.json();
 
             if (result.success) {
                 setCountdown(60);
@@ -231,7 +215,7 @@ function MobileLogin() {
     // Show "already logged in" message if user is authenticated and hasn't chosen to login anyway
     if (isAuthenticated() && !showLoginAnyway && !otpSent) {
         return (
-            <div className="bg-gradient-to-r from-[#e0f2fe] to-[#f3e5f5] px-4 md:px-20 min-h-screen flex items-center justify-center">
+            <div className="bg-gradient-to-r from-[#ffead5] to-[#ffe4db] px-4 md:px-20 min-h-screen flex items-center justify-center">
                 <div className="py-8 flex flex-col items-center justify-center w-full max-w-md">
                     <div className="bg-white rounded-lg shadow-lg p-8 text-center">
                         <div className="mb-6">
@@ -269,7 +253,7 @@ function MobileLogin() {
     }
 
     return (
-        <div className="bg-gradient-to-r from-[#e0f2fe] to-[#f3e5f5] px-4 md:px-20 min-h-screen flex items-center justify-center">
+        <div className="bg-gradient-to-r from-[#ffead5] to-[#ffe4db] px-4 md:px-20 min-h-screen flex items-center justify-center">
             <div className="py-8 flex flex-col lg:flex-row gap-15 items-center justify-between w-full max-w-7xl">
                 {/* Left Section: Text and Image */}
                 <div className="w-full order-2 lg:order-1 px-4">

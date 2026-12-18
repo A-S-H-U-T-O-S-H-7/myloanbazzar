@@ -6,6 +6,8 @@ const InputField = ({
   name, 
   label, 
   placeholder, 
+  icon: Icon,
+  inputMode,
   type = "text", 
   formatFunction, 
   maxLength, 
@@ -70,48 +72,59 @@ const InputField = ({
         const hasSuccess = meta.touched && field.value && !meta.error && !fieldStatus.exists && fieldStatus.checked;
         
         return (
-          <div className="mb-3 relative group">
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              {label} <span className="text-red-500">*</span>
+          <div className="mb-4 relative group">
+            <label htmlFor={name} className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+              {label} <span className="text-[#E43A13]">*</span>
             </label>
-            <div className={`flex items-center px-4 rounded-xl bg-white/70 backdrop-blur-sm border shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-offset-1 ${
+            <div className={`flex h-12 items-center gap-3 px-3.5 rounded-xl bg-white border shadow-sm transition-all duration-200 focus-within:ring-4 ${
               hasError ? 
-                "border-red-400 ring-red-200 focus-within:ring-red-200" : 
+                "border-red-400 focus-within:ring-red-100" : 
                 hasSuccess ? 
-                  "border-emerald-400 ring-emerald-200 focus-within:ring-emerald-200" : 
-                  "border-gray-300 ring-transparent focus-within:ring-blue-200 focus-within:border-blue-400"
+                  "border-green-500 focus-within:ring-green-100" : 
+                  "border-[#EADBCF] hover:border-[#E8B48C] focus-within:border-[#E3680C] focus-within:ring-[#E3680C]/15"
             }`}>
+              {Icon && (
+                <Icon
+                  aria-hidden="true"
+                  className={`w-[18px] h-[18px] flex-shrink-0 transition-colors ${
+                    hasError ? "text-red-400" : "text-[#E3680C]/60 group-focus-within:text-[#E3680C]"
+                  }`}
+                />
+              )}
               <input
                 {...field}
+                id={name}
                 type={type}
+                inputMode={inputMode}
                 maxLength={maxLength}
                 placeholder={placeholder}
-                className="flex-1 bg-transparent h-12 outline-none text-gray-700 placeholder-gray-400 text-sm"
+                aria-invalid={hasError ? true : undefined}
+                className="flex-1 min-w-0 bg-transparent h-full outline-none text-slate-800 placeholder-slate-400 text-sm"
                 onChange={(e) => handleChange(e, form)}
               />
               {fieldStatus.checking ? (
-                <div className="w-5 h-5 border-2 border-blue-400 border-t-transparent rounded-full animate-spin flex-shrink-0" />
+                <div className="w-5 h-5 border-2 border-[#E3680C] border-t-transparent rounded-full animate-spin flex-shrink-0" />
               ) : (
                 meta.touched && field.value && (
                   (meta.error || fieldStatus.exists)
                     ? <X className="w-5 h-5 text-red-400 flex-shrink-0" />
-                    : <Check className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                    : <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
                 )
               )}
             </div>
             
-            <ErrorMessage name={name} component="p" className="text-red-500 text-xs mt-1 ml-1" />
+            <ErrorMessage name={name} component="p" className="text-red-500 text-xs mt-1.5 ml-1" />
             
             {fieldStatus.exists && (
-              <p className="text-red-500 text-xs mt-1 ml-1">
+              <p className="text-red-500 text-xs mt-1.5 ml-1">
                 This {name === 'phoneNumber' ? 'mobile number' : 'PAN number'} is already registered.
               </p>
             )}
             
             {showMobileWarning && (
-              <div className="flex items-center gap-2 mt-3">
-                <Info className="w-4 h-4 text-orange-600 flex-shrink-0" />
-                <p className="text-xs text-orange-700 font-medium">
+              <div className="flex items-center gap-2 mt-2 rounded-lg bg-[#FFF5DC] px-3 py-2 ring-1 ring-[#F8D77A]/60">
+                <Info className="w-4 h-4 text-[#B66A00] flex-shrink-0" />
+                <p className="text-xs text-[#8A4F00] font-medium">
                   Only provide Aadhar registered mobile number
                 </p>
               </div>

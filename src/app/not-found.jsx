@@ -1,10 +1,12 @@
 import Footer from "@/components/Web/Footer";
 import Navbar from "@/components/Web/Navbar";
 import Link from "next/link";
+import BrandTheme from "@/components/Web/BrandTheme";
 
 export default function NotFound() {
   return (
     <>
+    <BrandTheme />
     <Navbar/>
     <main className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 to-white text-slate-900">
       <div className="pointer-events-none absolute inset-0">

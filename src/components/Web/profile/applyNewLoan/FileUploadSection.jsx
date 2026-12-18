@@ -3,7 +3,7 @@ import { Upload, FileText, CheckCircle, AlertCircle, X, Zap, Clock, Receipt, Bui
 import imageCompression from 'browser-image-compression';
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage } from '@/lib/firebase';
-import { TokenManager } from '@/utils/tokenManager';
+import { userRequest } from '@/utils/userAxiosInstance';
 
 const FileUploadSection = ({ userId, onDocumentsUpdate, onDocumentIdsUpdate, disabled }) => {
   const [uploadStatus, setUploadStatus] = useState({
@@ -137,26 +137,22 @@ const FileUploadSection = ({ userId, onDocumentsUpdate, onDocumentIdsUpdate, dis
   };
 
   const uploadToBackendAPI = async (filename, uploadType) => {
-    const tokenData = TokenManager.getToken();
-    if (!tokenData?.token) {
-      throw new Error('Authentication required');
-    }
-
     try {
-      const response = await fetch('https://live.atdmoney.com/api/user/uploads', {
+      // Cookie session (HttpOnly)
+      const response = await userRequest({
         method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': `Bearer ${tokenData.token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
+        url: '/user/uploads',
+        data: {
           upload: uploadType,
           filename: filename
-        })
+        }
       });
 
-      const result = await response.json();
+      if (response.status === 401) {
+        throw new Error('Authentication required');
+      }
+
+      const result = response.data || {};
       
       if (!result.success) {
         throw new Error(result.message || 'Server upload failed');

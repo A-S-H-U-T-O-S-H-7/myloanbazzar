@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import toast from 'react-hot-toast';
 import { TokenManager } from '@/utils/tokenManager';
+import userApi from '@/utils/userAxiosInstance';
 
 const EMandateModal = ({ isOpen, onClose, onSuccess, user, applicationId }) => {
   const [mode, setMode] = useState('');
@@ -56,29 +56,17 @@ const EMandateModal = ({ isOpen, onClose, onSuccess, user, applicationId }) => {
     }
   }, [mode, isOpen]);
 
-  const getToken = () => {
-    const tokenData = TokenManager.getToken();
-    return tokenData.token;
-  };
-
   const fetchBanks = async (selectedMode) => {
     if (!selectedMode) return;
 
     try {
       setFetchingBanks(true);
       
-      const token = getToken();
-      const response = await axios.get(
-        `https://live.atdmoney.com/api/user/enach/bank/${selectedMode}`,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            ...(token && { 'Authorization': `Bearer ${token}` })
-          },
-          timeout: 10000
-        }
-      );
+      // Cookie session (HttpOnly). _fullResponse keeps the axios response shape used below.
+      const response = await userApi.get(`/user/enach/bank/${selectedMode}`, {
+        _fullResponse: true,
+        timeout: 10000
+      });
       
       // Handle different response structures
       if (response.data && Array.isArray(response.data)) {
@@ -179,18 +167,8 @@ const EMandateModal = ({ isOpen, onClose, onSuccess, user, applicationId }) => {
       setIsLoading(true);
       toast.loading('Initiating E-Mandate process...');
 
-      const token = getToken();
-      
-      // Get initiation data using dynamic applicationId
-      const response = await axios.get(
-        `https://live.atdmoney.com/api/user/enach/initiate/${applicationId}`,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        }
-      );
+      // Get initiation data using dynamic applicationId (cookie session)
+      const response = await userApi.get(`/user/enach/initiate/${applicationId}`, { _fullResponse: true });
       
       // Check for success or status field
       const isSuccess = response.data.success === true || response.data.status === true;
@@ -257,7 +235,7 @@ const EMandateModal = ({ isOpen, onClose, onSuccess, user, applicationId }) => {
             returnUrl: 'https://live.atdmoney.com/api/user/enach/report',
             responseHandler: handleResponse,
             paymentMode: paymentMode,
-            merchantLogoUrl: 'https://web.atdmoney.com/atdlogo.png',
+            merchantLogoUrl: `${window.location.origin}/myloanbazar_logo.png`,
             merchantId: 'L815953',
             currency: 'INR',
             consumerId: loan_no,
@@ -272,9 +250,9 @@ const EMandateModal = ({ isOpen, onClose, onSuccess, user, applicationId }) => {
               }
             ],
             customStyle: {
-              PRIMARY_COLOR_CODE: '#00A651',
+              PRIMARY_COLOR_CODE: '#E3680C',
               SECONDARY_COLOR_CODE: '#FFFFFF',
-              BUTTON_COLOR_CODE_1: '#AB2327',
+              BUTTON_COLOR_CODE_1: '#E43A13',
               BUTTON_COLOR_CODE_2: '#FFFFFF'
             },
             bankCode: mode === 'net' ? bankCode : undefined,

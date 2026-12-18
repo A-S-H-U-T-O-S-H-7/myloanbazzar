@@ -47,7 +47,8 @@ const ReviewSection = ({ user }) => {
       return;
     }
 
-    if (!tokenInfo?.token) {
+    // The session is the HttpOnly cookie; this only checks that a login happened.
+    if (!TokenManager.hasUserSession()) {
       setError('Authentication required. Please login again.');
       toast.error('Please login to submit a review');
       return;
@@ -63,7 +64,7 @@ const ReviewSection = ({ user }) => {
         rating: rating
       };
 
-      const result = await submitReview(tokenInfo.token, reviewData);
+      const result = await submitReview(null, reviewData);
       
       if (result.success) {
         setSubmitted(true);

@@ -1,10 +1,12 @@
 import Navbar from "@/components/Web/Navbar";
 import Footer from "@/components/Web/Footer";
 import { Toaster } from "react-hot-toast";
+import BrandTheme from "@/components/Web/BrandTheme";
 
 function layout({ children }) {
   return (
     <div>
+      <BrandTheme />
       <Navbar />
       {children}
       <Toaster

@@ -2,6 +2,7 @@
 import { createContext, useState, useContext, useEffect } from "react";
 import { useAuth } from "./AuthContext";
 import { TokenManager } from "@/utils/tokenManager";
+import { userRequest } from "@/utils/userAxiosInstance";
 
 const UserContext = createContext(); 
 
@@ -149,26 +150,11 @@ export const UserContextProvider = ({ children }) => {
   const fetchAndPopulateUserData = async (userId, token) => {
   try {
     setLoader(true);
-    const authToken = token || TokenManager.getToken().token;
-    
-    if (!authToken) {
-      setErrorMessage("No authentication token found");
-      setLoader(false);
-      return;
-    }
-    
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_ATD_API}/api/user/me`,
-      {
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${authToken}`
-        }
-      } 
-    );
+    // The session is the HttpOnly cookie (or the CRM view token, added by userRequest).
+    const response = await userRequest({ method: "GET", url: "/user/me" });
 
       if (response.ok) {
-        const result = await response.json();
+        const result = response.data;
         const userData = result.user || result.data || result;
 
         // Step 2: Personal Data
@@ -293,13 +279,12 @@ export const UserContextProvider = ({ children }) => {
           }));
         }
       } else {
-        const errorText = await response.text();
-        console.error("Failed to fetch user data:", response.status, errorText);
+        console.error("Failed to fetch user data:", response.status, response.data);
         setErrorMessage(`Failed to load user data: ${response.status}`);
       }
     } catch (error) {
       console.error("Error fetching user data:", error);
-      if (error.name === 'TypeError' && error.message.includes('fetch')) {
+      if (error?.isAxiosError && !error.response) {
         setErrorMessage("Network error. Please check your internet connection.");
       } else {
         setErrorMessage("Failed to load user data. Please try again.");
@@ -318,6 +303,7 @@ export const UserContextProvider = ({ children }) => {
     
     setUserId(user.id || user._id);
     
+    // Only set for CRM staff viewing a profile; customers use the HttpOnly cookie.
     const tokenData = TokenManager.getToken();
     const currentToken = tokenData.token;
     
@@ -325,7 +311,8 @@ export const UserContextProvider = ({ children }) => {
       setToken(currentToken);
     }
     
-    if (currentToken && !personalData.firstName && user.step >= 2) {
+    // `user` is only set once /user/me succeeded, so the session is valid here.
+    if (!personalData.firstName && user.step >= 2) {
       fetchAndPopulateUserData(user.id || user._id, currentToken);
     }
   }

@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PersonalDetailsSchema } from '../validations/UserRegistrationValidations';
 import { useUser } from '@/lib/UserRegistrationContext';
 import { useAuth } from '@/lib/AuthContext';
+import { userRequest } from '@/utils/userAxiosInstance';
 
 
 // Import custom components
@@ -25,8 +26,7 @@ function PersonalDetails() {
     loader,
     setLoader,
     errorMessage,
-    setErrorMessage,
-    token
+    setErrorMessage
   } = useUser();
 
   const [sameAddress, setSameAddress] = useState(personalData.permanentAddress?.isSameAsCurrent || false);
@@ -99,12 +99,11 @@ const handleSameAddressChange = (e, setFieldValue, values) => {
 
 const handlePersonalDetails = async (values) => {
   console.log("🔍 DEBUG - Before API call:");
-  console.log("- Token from useUser():", token);
-  console.log("- Token from localStorage:", localStorage.getItem("token"));
   console.log("- User from useAuth():", user);
   console.log("- User ID:", user?.id || user?._id);
   
-  if (!token) {
+  // Logged in = AuthContext loaded the user with the HttpOnly cookie session.
+  if (!user) {
     setErrorMessage("Authentication required. Please log in again.");
     return;
   }
@@ -174,17 +173,9 @@ const handlePersonalDetails = async (values) => {
     };
 
     
-    const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/form`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        "Authorization": `Bearer ${token}`
-      },
-      body: JSON.stringify(apiData),
-    });
+    const response = await userRequest({ method: "POST", url: "/user/form", data: apiData });
 
-    const result = await response.json();
+    const result = response.data || {};
     console.log("API Response:", result);
 
     if (response.ok && result.success) {
@@ -210,7 +201,7 @@ const handlePersonalDetails = async (values) => {
     console.error("Network/Submit error:", error);
     
     // Check if it's a network error
-    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+    if (error?.isAxiosError && !error.response) {
       setErrorMessage("Network error. Please check your internet connection.");
     } else {
       setErrorMessage("Error submitting data: " + error.message);

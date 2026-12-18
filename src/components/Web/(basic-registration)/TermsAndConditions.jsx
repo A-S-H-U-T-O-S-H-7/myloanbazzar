@@ -7,18 +7,24 @@ export const TermsAndConditions = () => {
     <Field name="agreeToTerms">
       {({ field, form }) => (
         <div className="mb-6">
-          <div className="flex items-start space-x-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
+          <label
+            htmlFor="agreeToTerms"
+            className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+              field.value ? "border-[#F2B98A] bg-[#FFF4EA]" : "border-[#F3E1D3] bg-[#FFFBF7] hover:border-[#EBC3A2]"
+            }`}
+          >
             <input
+              id="agreeToTerms"
               type="checkbox"
               checked={field.value}
               onChange={e => form.setFieldValue("agreeToTerms", e.target.checked)}
-              className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 mt-0.5"
+              className="mt-0.5 h-5 w-5 flex-shrink-0 cursor-pointer rounded accent-[#E3680C]"
             />
-            <label className="text-sm text-gray-700 leading-relaxed">
-              I agree to ATD Money's{" "}
+            <span className="text-sm leading-relaxed text-slate-600">
+              I agree to the{" "}
               <Link 
-                href="/privacy-policy" 
-                className="text-blue-600 hover:underline font-medium"
+                href="/privacy-policy.php" 
+                className="font-semibold text-[#C95509] hover:underline"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -26,16 +32,16 @@ export const TermsAndConditions = () => {
               </Link>
               {" "}and{" "}
               <Link 
-                href="/terms-of-use" 
-                className="text-blue-600 hover:underline font-medium"
+                href="/terms-of-use.php" 
+                className="font-semibold text-[#C95509] hover:underline"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Terms & Conditions
               </Link>
               . I consent to receive communications and marketing materials.
-            </label>
-          </div>
+            </span>
+          </label>
           <ErrorMessage name="agreeToTerms" component="p" className="text-red-500 text-xs mt-2 ml-1" />
         </div>
       )}

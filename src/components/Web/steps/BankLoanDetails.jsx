@@ -4,6 +4,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import { BeatLoader } from 'react-spinners';
 import { BankLoanDetailsSchema } from '../validations/UserRegistrationValidations';
 import { useUser } from '@/lib/UserRegistrationContext';
+import { userRequest } from '@/utils/userAxiosInstance';
 import { Building2, ChevronLeft, ChevronRight, Eye, EyeOff, Shield, Percent, Calendar, IndianRupee, Info, AlertCircle } from 'lucide-react';
 
 function BankLoanDetails() {
@@ -16,8 +17,7 @@ function BankLoanDetails() {
         loader,
         setLoader,
         errorMessage,
-        setErrorMessage,
-        token
+        setErrorMessage
     } = useUser();
 
     const [ifscLoading, setIfscLoading] = useState(false);
@@ -81,14 +81,7 @@ function BankLoanDetails() {
             setLoader(true);
             setErrorMessage("");
             
-            const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/form`, {
-                method: "POST", 
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                    "Authorization": `Bearer ${token}`
-                },
-                body: JSON.stringify({
+            const response = await userRequest({ method: "POST", url: "/user/form", data: {
                     step: 3,
                     // Bank details
                     ifsccode: values.ifscCode,
@@ -99,10 +92,9 @@ function BankLoanDetails() {
                     // Loan details
                     amount: parseInt(values.amount.replace(/[^0-9]/g, '')),
                     tenure: parseInt(values.tenure),
-                }),
-            });
+                } });
     
-            const result = await response.json();
+            const result = response.data || {};
             console.log("API Response:", result);
     
             if (response.ok && result.success) {
@@ -128,7 +120,7 @@ function BankLoanDetails() {
             console.error("Network/Submit error:", error);
             
             // Check if it's a network error
-            if (error.name === 'TypeError' && error.message.includes('fetch')) {
+            if (error?.isAxiosError && !error.response) {
                 setErrorMessage("Network error. Please check your internet connection.");
             } else {
                 setErrorMessage("Error submitting data: " + error.message);
@@ -312,7 +304,7 @@ function BankLoanDetails() {
                                                 />
                                                 {ifscLoading && (
                                                     <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                                                        <BeatLoader size={8} color="#14B8A6" />
+                                                        <BeatLoader size={8} color="#E3680C" />
                                                     </div>
                                                 )}
                                             </div>

@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState, useMemo } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { FiMenu, FiX, FiChevronRight } from 'react-icons/fi';
+import { usePathname, useRouter } from 'next/navigation';
+import { FiMenu, FiX, FiChevronRight, FiSearch } from 'react-icons/fi';
 import {
   FaHome, FaSms, FaFileExport, FaMoneyCheckAlt, FaBook, FaHandHoldingUsd, FaMobileAlt,
   FaEnvelopeOpenText, FaHourglassHalf, FaBriefcase, FaUserTie, FaShieldAlt,
@@ -514,6 +515,7 @@ const allMenuItems = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme } = useThemeStore();
   const { hasPermission } = useAdminAuthStore();
 
@@ -521,6 +523,8 @@ export default function Sidebar() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [openDropdowns, setOpenDropdowns] = useState({});
+  const [query, setQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -570,16 +574,70 @@ export default function Sidebar() {
     });
   }, [pathname, filteredMenu]);
 
+  const isOpen = isExpanded || isMobileOpen || searchFocused;
+  const isDark = theme === "dark";
+
+  // Menu search (only while the menu is open)
+  const searchTerm = isOpen ? query.trim().toLowerCase() : '';
+  const visibleMenu = useMemo(() => {
+    if (!searchTerm) return filteredMenu;
+    return filteredMenu
+      .map(item => {
+        if (item.name.toLowerCase().includes(searchTerm)) return item;
+        if (item.isDropdown) {
+          const subItems = item.subItems.filter(sub => sub.name.toLowerCase().includes(searchTerm));
+          return subItems.length ? { ...item, subItems } : null;
+        }
+        return null;
+      })
+      .filter(Boolean);
+  }, [filteredMenu, searchTerm]);
+
+  const closeMenu = () => {
+    setIsMobileOpen(false);
+    setQuery('');
+  };
+
+  const openFirstResult = () => {
+    const first = visibleMenu[0];
+    const link = first?.isDropdown ? first.subItems[0]?.link : first?.link;
+    if (link) {
+      router.push(link);
+      closeMenu();
+    }
+  };
+
   if (!isMounted) return null;
+
+  // Shared styles
+  const itemBase = 'group relative flex w-full items-center gap-3 rounded-xl px-3 h-11 text-sm font-medium transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60';
+  const itemIdle = isDark
+    ? 'text-gray-400 hover:bg-white/5 hover:text-white'
+    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900';
+  const itemActive = isDark
+    ? 'bg-emerald-500/10 text-emerald-300 font-semibold'
+    : 'bg-emerald-50 text-emerald-700 font-semibold';
+  const tileBase = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 [&>svg]:h-[18px] [&>svg]:w-[18px]';
+  const tileIdle = isDark
+    ? 'text-gray-400 group-hover:bg-white/10 group-hover:text-emerald-300'
+    : 'text-slate-500 group-hover:bg-white group-hover:text-emerald-600 group-hover:shadow-sm';
+  const tileActive = 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/30';
+  const tileParent = isDark ? 'bg-emerald-500/15 text-emerald-300' : 'bg-emerald-100 text-emerald-700';
+
+  const ActiveBar = () => (
+    <span aria-hidden="true" className="absolute -left-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-emerald-400 to-teal-600" />
+  );
 
   return (
     <>
       {/* Mobile menu button */}
       <button
+        type="button"
+        aria-label={isMobileOpen ? 'Close menu' : 'Open menu'}
         onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className={`fixed top-3 left-4 z-[50] lg:hidden p-3 rounded-xl shadow-lg transition-all duration-300 ${theme === "dark"
-          ? 'bg-gray-800/90 hover:bg-gray-700/90 text-emerald-400 border border-gray-600'
-          : 'bg-white/90 hover:bg-emerald-50/90 text-emerald-600 border border-emerald-200'
+        className={`fixed top-3 left-4 z-[50] lg:hidden p-2.5 rounded-xl shadow-lg transition-all duration-300 ${isDark
+          ? 'bg-gray-800/90 hover:bg-gray-700/90 text-emerald-400 border border-gray-700'
+          : 'bg-white/90 hover:bg-emerald-50 text-emerald-600 border border-slate-200'
           } backdrop-blur-sm`}
       >
         {isMobileOpen ? <FiX size={20} /> : <FiMenu size={20} />}
@@ -588,45 +646,56 @@ export default function Sidebar() {
       {/* Mobile overlay */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
-          onClick={() => setIsMobileOpen(false)}
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 lg:hidden"
+          onClick={closeMenu}
         />
       )}
 
       {/* Sidebar */}
-      <div
-        className={`fixed top-0 left-0 h-full shadow-xl z-50 transition-all duration-300 ease-in-out ${theme === "dark"
-          ? 'bg-gray-900/95 text-white border-r border-gray-700'
-          : 'bg-zinc-100 text-gray-900 border-r border-emerald-200'
-          } backdrop-blur-md ${isMobileOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64'
-          } lg:translate-x-0 ${isExpanded ? 'lg:w-74' : 'lg:w-20'
+      <aside
+        aria-label="CRM navigation"
+        className={`fixed top-0 left-0 h-full z-50 transition-all duration-300 ease-in-out ${isDark
+          ? 'bg-gray-900 text-white border-r border-gray-800 shadow-[8px_0_30px_-12px_rgba(0,0,0,0.6)]'
+          : 'bg-white text-slate-900 border-r border-slate-200 shadow-[8px_0_30px_-14px_rgba(15,23,42,0.25)]'
+          } ${isMobileOpen ? 'translate-x-0 w-72' : '-translate-x-full w-72'
+          } lg:translate-x-0 ${isExpanded || searchFocused ? 'lg:w-74' : 'lg:w-20'
           } flex flex-col overflow-hidden`}
         onMouseEnter={() => setIsExpanded(true)}
-        onMouseLeave={() => setIsExpanded(false)}
+        onMouseLeave={() => {
+          setIsExpanded(false);
+          if (!searchFocused) setQuery('');
+        }}
       >
-        {/* Logo Section */}
-        <div className={`flex h-16 shrink-0 items-center justify-between px-4 border-b transition-all duration-200 ${theme === "dark" ? 'border-gray-700' : 'border-emerald-300'}`}>
+        {/* Brand */}
+        <div className={`relative flex h-16 shrink-0 items-center justify-between px-4 border-b ${isDark ? 'border-gray-800' : 'border-slate-200'}`}>
           <Link
             href="/crm/dashboard"
-            className="flex items-center hover:opacity-80 transition-opacity duration-200"
-            onClick={() => setIsMobileOpen(false)}
+            className="flex min-w-0 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            onClick={closeMenu}
           >
-            <img src="/atdlogo.png" alt="Logo" className="w-8 h-8" />
-            {(isExpanded || isMobileOpen) && (
-              <div className="ml-3 overflow-hidden">
-                <span className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-emerald-500 bg-clip-text text-transparent">
-                  ATD
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl p-1 shadow-sm ring-1 ${isDark ? 'bg-white ring-white/10' : 'bg-white ring-slate-200'}`}>
+              <Image src="/myloanbazar_logo.png" alt="MyLoan Bazar logo" width={246} height={282} sizes="44px" className="h-full w-auto object-contain" />
+            </span>
+            {isOpen && (
+              <span className="min-w-0 leading-tight">
+                <span className={`block truncate text-[17px] font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                  MyLoan <span className="text-[#E3680C]">Bazar</span>
                 </span>
-              </div>
+                <span className={`block text-[11px] font-semibold uppercase tracking-[0.18em] ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                  CRM Portal
+                </span>
+              </span>
             )}
           </Link>
 
           {isMobileOpen && (
             <button
-              onClick={() => setIsMobileOpen(false)}
-              className={`lg:hidden p-2 rounded-lg transition-colors duration-200 ${theme === "dark"
-                ? 'hover:bg-gray-700 text-gray-400 hover:text-white'
-                : 'hover:bg-emerald-100 text-gray-600 hover:text-emerald-600'
+              type="button"
+              aria-label="Close menu"
+              onClick={closeMenu}
+              className={`lg:hidden p-2 rounded-lg transition-colors duration-200 ${isDark
+                ? 'hover:bg-gray-800 text-gray-400 hover:text-white'
+                : 'hover:bg-slate-100 text-slate-500 hover:text-slate-900'
                 }`}
             >
               <FiX size={20} />
@@ -634,103 +703,138 @@ export default function Sidebar() {
           )}
         </div>
 
-        {/* Navigation with filtered menu */}
-        <div className="flex-1 overflow-y-auto py-4 custom-scrollbar">
-          <nav className="flex flex-col px-3 space-y-2">
-            {filteredMenu.map((item, index) => (
-              <div key={index}>
-                {item.isDropdown ? (
-                  <button
-                    onClick={() => toggleDropdown(item.name)}
-                    className={`group cursor-pointer flex items-center justify-between w-full gap-4 px-4 py-3 rounded-xl transition-all duration-200 font-medium ${isParentActive(item.subItems)
-                      ? theme === "dark"
-                        ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-lg'
-                        : 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg'
-                      : theme === "dark"
-                        ? 'hover:bg-gray-800 text-gray-300 hover:text-emerald-400'
-                        : 'hover:bg-emerald-100 text-gray-700 hover:text-emerald-600'
-                      }`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className={`text-xl flex-shrink-0 transition-colors duration-200 ${isParentActive(item.subItems)
-                        ? 'text-white'
-                        : 'group-hover:scale-110'
-                        }`}>
+        {/* Search */}
+        {isOpen && (
+          <div className="shrink-0 px-3 pt-4">
+            <label className={`flex h-10 items-center gap-2.5 rounded-xl border px-3 transition-colors focus-within:ring-2 focus-within:ring-emerald-500/30 ${isDark
+              ? 'border-gray-700 bg-gray-800/70 text-gray-400 focus-within:border-emerald-500'
+              : 'border-slate-200 bg-slate-50 text-slate-400 focus-within:border-emerald-500 focus-within:bg-white'
+              }`}>
+              <FiSearch className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => {
+                  setSearchFocused(false);
+                  if (!isExpanded) setQuery('');
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') openFirstResult();
+                  if (e.key === 'Escape') setQuery('');
+                }}
+                placeholder="Search menu…"
+                aria-label="Search menu"
+                className={`w-full bg-transparent text-sm outline-none ${isDark ? 'text-gray-100 placeholder-gray-500' : 'text-slate-800 placeholder-slate-400'}`}
+              />
+            </label>
+          </div>
+        )}
+
+        {/* Navigation */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden py-4 custom-scrollbar">
+          {isOpen && (
+            <p className={`px-6 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] ${isDark ? 'text-gray-500' : 'text-slate-400'}`}>
+              {searchTerm ? 'Results' : 'Main menu'}
+            </p>
+          )}
+          <nav className="flex flex-col gap-1 px-3">
+            {visibleMenu.map((item) => {
+              const dropdownOpen = searchTerm ? true : openDropdowns[item.name];
+              const parentActive = item.isDropdown && isParentActive(item.subItems);
+              const active = !item.isDropdown && pathname === item.link;
+
+              return (
+                <div key={item.name}>
+                  {item.isDropdown ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleDropdown(item.name)}
+                      aria-expanded={!!dropdownOpen}
+                      title={isOpen ? undefined : item.name}
+                      className={`${itemBase} cursor-pointer justify-between ${parentActive ? (isDark ? 'text-emerald-300' : 'text-emerald-700') : itemIdle}`}
+                    >
+                      {parentActive && <ActiveBar />}
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className={`${tileBase} ${parentActive ? tileParent : tileIdle}`}>
+                          {item.icon}
+                        </span>
+                        {isOpen && (
+                          <span className={`truncate ${parentActive ? 'font-semibold' : ''}`}>
+                            {item.name}
+                          </span>
+                        )}
+                      </span>
+                      {isOpen && (
+                        <FiChevronRight
+                          size={16}
+                          aria-hidden="true"
+                          className={`shrink-0 transition-transform duration-200 ${dropdownOpen ? 'rotate-90' : ''} ${isDark ? 'text-gray-500' : 'text-slate-400'}`}
+                        />
+                      )}
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.link}
+                      title={isOpen ? undefined : item.name}
+                      aria-current={active ? 'page' : undefined}
+                      className={`${itemBase} ${active ? itemActive : itemIdle}`}
+                      onClick={closeMenu}
+                    >
+                      {active && <ActiveBar />}
+                      <span className={`${tileBase} ${active ? tileActive : tileIdle}`}>
                         {item.icon}
-                      </div>
-                      {(isExpanded || isMobileOpen) && (
-                        <span className="text-base whitespace-nowrap transition-all duration-200">
+                      </span>
+                      {isOpen && (
+                        <span className="truncate">
                           {item.name}
                         </span>
                       )}
-                    </div>
-                    {(isExpanded || isMobileOpen) && (
-                      <div className={`transition-transform duration-200 ${openDropdowns[item.name] ? 'rotate-90' : ''}`}>
-                        <FiChevronRight size={16} />
-                      </div>
-                    )}
-                  </button>
-                ) : (
-                  <Link
-                    href={item.link}
-                    className={`group flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-200 font-medium ${pathname === item.link
-                      ? theme === "dark"
-                        ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-lg'
-                        : 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-lg'
-                      : theme === "dark"
-                        ? 'hover:bg-gray-800 text-gray-300 hover:text-emerald-400'
-                        : 'hover:bg-emerald-100 text-gray-700 hover:text-emerald-600  '
-                      }`}
-                    onClick={() => setIsMobileOpen(false)}
-                  >
-                    <div className={`text-xl flex-shrink-0 transition-colors duration-200 ${pathname === item.link
-                      ? 'text-white'
-                      : 'group-hover:scale-110'
-                      }`}>
-                      {item.icon}
-                    </div>
-                    {(isExpanded || isMobileOpen) && (
-                      <span className="text-base whitespace-nowrap transition-all duration-200">
-                        {item.name}
-                      </span>
-                    )}
-                  </Link>
-                )}
+                    </Link>
+                  )}
 
-                {item.isDropdown && openDropdowns[item.name] && (isExpanded || isMobileOpen) && (
-                  <div className="mt-2 ml-4 space-y-1">
-                    {item.subItems.map((subItem, subIndex) => (
-                      <Link
-                        key={subIndex}
-                        href={subItem.link}
-                        className={`group flex items-center gap-3 px-4 py-2 rounded-lg transition-all duration-200 text-sm font-medium ${pathname === subItem.link
-                          ? theme === "dark"
-                            ? 'bg-emerald-600/80 text-white shadow-md'
-                            : 'bg-emerald-500/80 text-white shadow-md'
-                          : theme === "dark"
-                            ? 'hover:bg-gray-800/80 text-gray-400 hover:text-emerald-300'
-                            : 'hover:bg-emerald-50/80 text-gray-600 hover:text-emerald-600'
-                          }`}
-                        onClick={() => setIsMobileOpen(false)}
-                      >
-                        <div className={`text-lg flex-shrink-0 transition-colors duration-200 ${pathname === subItem.link
-                          ? 'text-white'
-                          : 'group-hover:scale-110'
-                          }`}>
-                          {subItem.icon}
-                        </div>
-                        <span className="whitespace-nowrap">
-                          {subItem.name}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+                  {item.isDropdown && dropdownOpen && isOpen && (
+                    <div className={`relative mb-1 ml-[27px] mt-1 space-y-0.5 border-l pl-3 ${isDark ? 'border-gray-700' : 'border-slate-200'}`}>
+                      {item.subItems.map((subItem) => {
+                        const subActive = pathname === subItem.link;
+                        return (
+                          <Link
+                            key={subItem.link + subItem.name}
+                            href={subItem.link}
+                            aria-current={subActive ? 'page' : undefined}
+                            className={`group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 [&_svg]:h-[15px] [&_svg]:w-[15px] ${subActive
+                              ? (isDark ? 'bg-emerald-500/10 text-emerald-300 font-semibold' : 'bg-emerald-50 text-emerald-700 font-semibold')
+                              : (isDark ? 'text-gray-400 hover:bg-white/5 hover:text-white' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900')
+                              }`}
+                            onClick={closeMenu}
+                          >
+                            {subActive && (
+                              <span aria-hidden="true" className="absolute -left-[13px] top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-emerald-500" />
+                            )}
+                            <span className={`shrink-0 transition-colors ${subActive ? (isDark ? 'text-emerald-300' : 'text-emerald-600') : (isDark ? 'text-gray-500 group-hover:text-emerald-300' : 'text-slate-400 group-hover:text-emerald-600')}`}>
+                              {subItem.icon}
+                            </span>
+                            <span className="truncate">
+                              {subItem.name}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {searchTerm && visibleMenu.length === 0 && (
+              <p className={`px-3 py-6 text-center text-sm ${isDark ? 'text-gray-500' : 'text-slate-400'}`}>
+                No menu items match &ldquo;{query.trim()}&rdquo;
+              </p>
+            )}
           </nav>
         </div>
-      </div>
+      </aside>
     </>
   );
 }

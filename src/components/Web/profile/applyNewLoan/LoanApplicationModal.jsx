@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, CheckCircle, AlertCircle } from 'lucide-react';
 import { TokenManager } from '@/utils/tokenManager';
+import { userRequest } from '@/utils/userAxiosInstance';
 import BankAggregatorConnection from './BankAggregatorConnection';
 
 const LoanApplicationModal = ({
@@ -51,10 +52,6 @@ const LoanApplicationModal = ({
       throw new Error('Enter a valid loan amount and tenure.');
     }
 
-    const tokenData = TokenManager.getToken();
-    if (!tokenData?.token) {
-      throw new Error('You are not logged in. Please log in again.');
-    }
     if (!userId) {
       throw new Error('User information not available. Please refresh the page.');
     }
@@ -63,23 +60,20 @@ const LoanApplicationModal = ({
     setErrors({});
 
     try {
-      const response = await fetch(`https://live.atdmoney.com/api/user/apply/loan/${userId}`, {
+      // Cookie session (HttpOnly)
+      const response = await userRequest({
         method: 'PUT',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${tokenData.token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+        url: `/user/apply/loan/${userId}`,
+        data: {
           loan_amount: parseInt(loanAmount, 10),
           tenure: parseInt(tenure, 10),
           enquiry_type: 'Desktop',
-        }),
+        },
       });
-      const result = await response.json();
+      const result = response.data;
 
       if (!response.ok || !result?.success) {
-        if (result?.message?.includes('not authenticated')) {
+        if (response.status === 401 || result?.message?.includes('not authenticated')) {
           TokenManager.clearAllTokens();
           throw new Error('Session expired. Please log in again.');
         }
@@ -92,7 +86,7 @@ const LoanApplicationModal = ({
       setApplicationCreated(true);
       return id;
     } catch (error) {
-      const message = error instanceof TypeError
+      const message = (error instanceof TypeError || (error?.isAxiosError && !error.response))
         ? 'Network error. Please check your connection and try again.'
         : error.message;
       setErrors({ submit: message });

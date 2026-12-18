@@ -90,8 +90,8 @@
 //                         <div className="bg-gradient-to-r from-green-400 to-teal-500 pt-14 pb-6 px-6 rounded-t-2xl relative flex flex-col justify-center items-center">
 //                             <div className="absolute top-3 left-1/2 transform -translate-x-1/2">
 //                                 <img
-//                                     src="/atdlogo.png"
-//                                     alt="ATD Money logo"
+//                                     src="/myloanbazar_logo.png"
+//                                     alt="MyLoan Bazar logo"
 //                                     className="w-15 h-15 object-contain bg-white p-1 rounded-full shadow-lg"
 //                                 />
 //                             </div>

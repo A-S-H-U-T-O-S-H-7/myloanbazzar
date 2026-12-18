@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { fetchLoanHistory } from '@/lib/services/user/LoanHistory';
+import { TokenManager } from '@/utils/tokenManager';
 import LoanHistoryModal from './LoanHistoryModal';
 
 export default function LoanInformation({ user }) {
@@ -16,16 +17,14 @@ export default function LoanInformation({ user }) {
   setError(null); 
   
   try { 
-    let token = localStorage.getItem('user_auth_token') || 
-                sessionStorage.getItem('admin_view_token');
-    
-    if (!token) {
+    // The session is the HttpOnly cookie (or the CRM view token); this only checks a login happened.
+    if (!TokenManager.hasUserSession()) {
       setError('Please login again to view loan history');
       setIsLoading(false);
       return;
     }
     
-    const result = await fetchLoanHistory(token);
+    const result = await fetchLoanHistory();
     
     if (result.success) {
       setLoanHistory(result.loans || []);

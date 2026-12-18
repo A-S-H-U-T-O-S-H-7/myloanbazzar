@@ -4,6 +4,7 @@ import { Formik, Form } from "formik";
 import { BeatLoader } from "react-spinners";
 import { ServiceDetailsSchema } from "../validations/UserRegistrationValidations";
 import { useUser } from "@/lib/UserRegistrationContext";
+import { userRequest } from '@/utils/userAxiosInstance';
 import { Briefcase, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 
@@ -25,8 +26,7 @@ function ServiceDetails() {
     loader,
     setLoader,
     errorMessage,
-    setErrorMessage,
-    token
+    setErrorMessage
   } = useUser();
 
   const [availableIncome, setAvailableIncome] = useState(0);
@@ -75,17 +75,9 @@ function ServiceDetails() {
         existingemi: parseInt(values.existingEmi, 10) || 0
       };
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/user/form`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify(payload),
-      });
+      const response = await userRequest({ method: "POST", url: "/user/form", data: payload });
 
-      const result = await response.json();
+      const result = response.data || {};
 
       if (response.ok) {
         setLoader(false);

@@ -264,7 +264,7 @@ function EmailVerification() {
 
     
     return (
-        <div className="bg-gradient-to-r from-[#cef8f8] to-[#e1fefe] min-h-screen flex flex-col items-center justify-center p-4">
+        <div className="bg-gradient-to-r from-[#fff6c2] to-[#fffce8] min-h-screen flex flex-col items-center justify-center p-4">
             <div className="w-full max-w-md">
                 {!otpSent ? (
                     <EmailInput

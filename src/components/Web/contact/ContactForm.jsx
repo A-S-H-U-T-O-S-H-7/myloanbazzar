@@ -327,8 +327,8 @@ export default function ContactForm() {
               gradientUnits="userSpaceOnUse"
               gradientTransform="translate(50 50) rotate(90) scale(50)"
             >
-              <stop stopColor="#4F46E5" />
-              <stop offset="1" stopColor="#4F46E5" stopOpacity="0" />
+              <stop stopColor="#C42F0E" />
+              <stop offset="1" stopColor="#C42F0E" stopOpacity="0" />
             </radialGradient>
           </defs>
         </svg>

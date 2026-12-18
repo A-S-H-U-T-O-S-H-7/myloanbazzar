@@ -7,6 +7,7 @@ import BasicRegistrationForm from "./BasicRegistrationForm";
 import BasicOtpVerification from "./BasicOtpVerification";
 import { useUser } from "@/lib/UserRegistrationContext"; 
 import { useAuth } from "@/lib/AuthContext";
+import { userRequest } from "@/utils/userAxiosInstance";
 
 
 export default function UserSignupPage() {
@@ -18,7 +19,7 @@ export default function UserSignupPage() {
   const [countdown, setCountdown] = useState(0);
   const [canResend, setCanResend] = useState(true);
   const router = useRouter();
-  const { setToken, setUserId, setStep } = useUser();
+  const { setUserId, setStep } = useUser();
   const { login } = useAuth();
 
   const handleNext = (nextPhase, data = {}) => {
@@ -41,22 +42,14 @@ const handleVerifyOTP = async (otpData) => {
   setSuccess("");
   
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/registration/otp/verify`, {
-      method: 'POST',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(otpData)
-    });
-    
-    const result = await response.json();
+    // On success the backend sets the HttpOnly access/refresh cookies (no token in the body).
+    const response = await userRequest({ method: 'POST', url: '/registration/otp/verify', data: otpData });
+    const result = response.data || {};
     
     if (response.ok && result.success) {
-      setToken(result.access_token);
       setUserId(result.user.id || result.user._id);
       setStep(result.user.step || 1);
-      login(result.user, result.access_token);
+      await login(result.user);
 
       setSuccess("Registration completed successfully!");
       setTimeout(() => {router.push('/userProfile');}, 1500);
@@ -67,7 +60,7 @@ const handleVerifyOTP = async (otpData) => {
   } catch (error) {
     console.error('OTP verification error:', error);
     
-    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+    if (error?.isAxiosError && !error.response) {
       setError("Network error. Please check your internet connection.");
     } else {
       setError("An error occurred during verification. Please try again.");
@@ -82,19 +75,16 @@ const handleVerifyOTP = async (otpData) => {
   setSuccess("");
   
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_ATD_API}/api/registration/otp/resend`, {
+    const response = await userRequest({
       method: 'POST',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
+      url: '/registration/otp/resend',
+      data: {
         mobile: parseInt(userData.phoneNumber),
         provider: 1
-      })
+      }
     });
 
-    const result = await response.json();
+    const result = response.data || {};
     
     if (response.ok && result.success) {
       // Start countdown only after successful API call
@@ -110,7 +100,7 @@ const handleVerifyOTP = async (otpData) => {
   } catch (error) {
     console.error('Resend OTP error:', error);
     
-    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+    if (error?.isAxiosError && !error.response) {
       setError("Network error. Please check your internet connection.");
     } else {
       setError("Failed to resend OTP. Please try again.");

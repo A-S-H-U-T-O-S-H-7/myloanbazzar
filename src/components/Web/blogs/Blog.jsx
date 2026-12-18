@@ -57,7 +57,7 @@ function Blog() {
   // Show loading state
   if (isLoading) {
     return (
-      <div className="px-4 md:px-10 py-10 bg-[#faf2fa]">
+      <div className="px-4 md:px-10 py-10 bg-[#fff4f0]">
         <div className="text-center">
           <h2 className="text-2xl md:text-3xl font-semibold">Loading blogs...</h2>
         </div>
@@ -68,7 +68,7 @@ function Blog() {
   // Show error state if there's an error and no posts
   if (error && blogPosts.length === 0) {
     return (
-      <div className="px-4 md:px-10 py-10 bg-[#faf2fa]">
+      <div className="px-4 md:px-10 py-10 bg-[#fff4f0]">
         <div className="text-center">
           <h2 className="text-2xl md:text-3xl font-semibold">Unable to load blogs</h2>
           <p className="text-gray-700 mt-2">Please try again later</p>
@@ -80,7 +80,7 @@ function Blog() {
   // If no blog posts are available after loading, show empty state
   if (blogPosts.length === 0) {
     return (
-      <div className="px-4 md:px-10 py-10 bg-[#faf2fa]">
+      <div className="px-4 md:px-10 py-10 bg-[#fff4f0]">
         <div className="text-center">
           <h2 className="text-2xl md:text-3xl font-semibold">No blogs available</h2>
           <p className="text-gray-700 mt-2">Check back soon for new content</p>
@@ -90,7 +90,7 @@ function Blog() {
   }
 
   return (
-    <div className="px-4 md:px-10 py-10 bg-[#faf2fa]">
+    <div className="px-4 md:px-10 py-10 bg-[#fff4f0]">
       <div className="pb-10">
         <h2 className="text-2xl md:text-3xl font-semibold text-center">Blogs</h2>
         <p className="text-gray-700 text-base md:text-lg text-center mt-2">

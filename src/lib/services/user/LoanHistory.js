@@ -1,29 +1,16 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://live.atdmoney.com/api';
+import { userRequest } from '@/utils/userAxiosInstance';
 
+// The customer is authenticated by the HttpOnly cookie session (CRM staff viewing a profile:
+// their view token is added by userRequest). `token` is no longer used; kept for callers.
 export const fetchLoanHistory = async (token) => {
-  if (!token) {
-    throw new Error('Authentication token is required');
-  }
-
   try {
-    const myHeaders = new Headers();
-    myHeaders.append('Accept', 'application/json');
-    myHeaders.append('Authorization', `Bearer ${token}`);
+    const response = await userRequest({ method: 'GET', url: '/user/loans/history' });
 
-    const requestOptions = {
-      method: 'GET',
-      headers: myHeaders,
-      redirect: 'follow'
-    };
-
-    const response = await fetch(`${API_BASE_URL}/user/loans/history`, requestOptions);
-    
     if (!response.ok) {
       throw new Error(`Failed to fetch loan history: ${response.status}`);
     }
-    
-    const result = await response.json();
-    return result;
+
+    return response.data;
   } catch (error) {
     console.error('Error fetching loan history:', error);
     throw error;

@@ -5,25 +5,17 @@ import { TokenManager } from '@/utils/tokenManager';
 
 export class FirebaseNotificationService {
   
-  //getuser token from local storage or token manager
-  static _getUserToken() {
-    if (typeof window === 'undefined') return null;
-    
-    const userToken = localStorage.getItem('user_auth_token');
-    if (userToken && userToken.length > 20) return userToken;
-    
-    const tokenData = TokenManager.getToken();
-    if (tokenData.token && tokenData.type === 'user') return tokenData.token;
-    
-    return null;
+  // True for a logged-in customer (HttpOnly cookie session), not for CRM staff viewing a profile.
+  static _hasCustomerSession() {
+    if (typeof window === 'undefined') return false;
+    return TokenManager.hasUserSession() && !TokenManager.isAdminView();
   }
 
   //ensure firebase auth is initialized
   static async _ensureAuth() {
     try {
-      const userToken = this._getUserToken();
-      if (!userToken) return false;
-      return await initializeFirebaseAuth(userToken);
+      if (!this._hasCustomerSession()) return false;
+      return await initializeFirebaseAuth();
     } catch (error) {
       return false;
     }

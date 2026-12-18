@@ -178,7 +178,7 @@ function MobileVerification() {
 
     return (
         
-        <div className="bg-gradient-to-r from-[#cef8f8] to-[#e1fefe] px-50 md:px-5 min-h-screen flex items-center justify-center">
+        <div className="bg-gradient-to-r from-[#fff6c2] to-[#fffce8] px-50 md:px-5 min-h-screen flex items-center justify-center">
             <div className=" py-8 flex flex-col lg:flex-row gap-15 items-center justify-between">
                 {/* Left Section: Text and Image */}
                 <div className="w-full order-2 lg:order-1 px-4">

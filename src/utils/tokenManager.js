@@ -8,20 +8,45 @@ const TOKEN_KEYS = {
 };
 
 export const TokenManager = {
+  // Kept for existing callers. The customer token is an HttpOnly cookie and is never
+  // stored here: only the profile data is kept (same as setUserSession).
   setUserToken: (token, userData) => {
+    TokenManager.setUserSession(userData);
+  },
+
+  // Removes customer tokens saved in localStorage by the old (pre-cookie) login.
+  purgeLegacyTokens: () => {
     if (typeof window !== 'undefined') {
-      // Clear session storage when user logs in
-      sessionStorage.clear(); 
-      
-      // Clear only user-related tokens from localStorage
-      localStorage.removeItem(TOKEN_KEYS.ADMIN_VIEW);
-      localStorage.removeItem(TOKEN_KEYS.ADMIN_VIEW_DATA);
-      
-      localStorage.setItem(TOKEN_KEYS.USER, token);
-      localStorage.setItem(TOKEN_KEYS.USER_DATA, JSON.stringify(userData));
-    } 
+      localStorage.removeItem(TOKEN_KEYS.USER);
+      localStorage.removeItem('access_token');
+    }
   },
   
+  // Customer logged in with HttpOnly cookies: the tokens stay in the cookies, only the
+  // profile data is kept here (it also marks that a session may exist).
+  setUserSession: (userData) => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.clear();
+
+      localStorage.removeItem(TOKEN_KEYS.ADMIN_VIEW);
+      localStorage.removeItem(TOKEN_KEYS.ADMIN_VIEW_DATA);
+      // Tokens saved by the old login, before cookies.
+      localStorage.removeItem(TOKEN_KEYS.USER);
+      localStorage.removeItem('access_token');
+
+      localStorage.setItem(TOKEN_KEYS.USER_DATA, JSON.stringify(userData || {}));
+    }
+  },
+
+  // True when a customer session may exist (cookie login, or CRM staff viewing a profile).
+  hasUserSession: () => {
+    if (typeof window === 'undefined') return false;
+    return !!(
+      sessionStorage.getItem(TOKEN_KEYS.ADMIN_VIEW) ||
+      localStorage.getItem(TOKEN_KEYS.USER_DATA)
+    );
+  },
+
   // Admin viewing user profile
   setAdminViewToken: (token, userData) => {
     if (typeof window !== 'undefined') {
@@ -48,14 +73,7 @@ export const TokenManager = {
       };
     }
     
-    const userToken = localStorage.getItem(TOKEN_KEYS.USER) || localStorage.getItem('access_token');
-    if (userToken) {
-      return {
-        token: userToken,
-        type: 'user',
-        data: JSON.parse(localStorage.getItem(TOKEN_KEYS.USER_DATA) || '{}')
-      };
-    }
+    // Customers and CRM admins are authenticated by HttpOnly cookies: no token to return.
 
     const adminAuthToken = useAdminAuthStore.getState().getToken();
     if (adminAuthToken) {
@@ -76,6 +94,7 @@ export const TokenManager = {
         localStorage.removeItem(key);
         sessionStorage.removeItem(key);
       });
+      localStorage.removeItem('access_token');
     }
   },
   

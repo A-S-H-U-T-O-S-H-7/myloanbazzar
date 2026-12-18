@@ -141,7 +141,7 @@ function BasicOtpVerification({
                 
                 {/* Header */}
                 <div className="text-center mb-6">
-                  <img src="/atdlogo.png" alt="Logo" className="mx-auto w-16 h-16 mb-3 shadow-md rounded-xl bg-white p-2" />
+                  <img src="/myloanbazar_logo.png" alt="Logo" className="mx-auto w-16 h-16 mb-3 shadow-md rounded-xl bg-white p-2" />
                   <h1 className="text-3xl font-bold text-gray-800 mb-2">Verify Your Number</h1>
                   <p className="text-gray-600 text-sm">
                     We've sent a 6-digit OTP to

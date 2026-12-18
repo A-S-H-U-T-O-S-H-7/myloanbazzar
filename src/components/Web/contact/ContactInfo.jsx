@@ -122,7 +122,7 @@ export default function ContactInfo() {
         </div>
 
         {/* Grievance Officer Details - Updated with InfoCircle icon */}
-        <motion.div variants={itemVariants} className="mt-8 bg-red-50 px-6 py-5 rounded-xl border border-red-600 shadow-sm">
+        <motion.div id="grievance-officer" variants={itemVariants} className="mt-8 bg-red-50 px-6 py-5 rounded-xl border border-red-600 shadow-sm scroll-mt-28">
           <div className="flex gap-4 items-center mb-3">
         <Image src="/officer.png" alt="ATD Money Logo" width={240} height={240} className="object-contain w-10 md:w-12" priority />
             <h3 className=" text-base md:text-lg font-heading font-bold text-gray-800">

@@ -115,8 +115,8 @@ useEffect(() => {
             <div className={`p-2 rounded-lg ${isDark ? "bg-emerald-50" : "bg-emerald-100"}`}>
               <div className="w-12 h-12 rounded-lg overflow-hidden flex items-center justify-center">
                 <img 
-                  src="/atdlogo.png" 
-                  alt="ATD Logo" 
+                  src="/myloanbazar_logo.png" 
+                  alt="MyLoan Bazar logo" 
                   className="w-full h-full object-contain"
                   onError={(e) => {
                     e.target.onerror = null;

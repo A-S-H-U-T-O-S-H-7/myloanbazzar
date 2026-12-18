@@ -2,6 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithCustomToken } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
 import { getDatabase } from 'firebase/database';
+import userApi from '@/utils/userAxiosInstance';
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -23,32 +24,16 @@ export const db = getDatabase(app);
 let authInitialized = false;
 let authPromise = null;
 
+// Signs in to Firebase with a custom token from the API. The customer is authenticated by the
+// HttpOnly cookie session; `userToken` is no longer used and is kept for existing callers.
 export const initializeFirebaseAuth = async (userToken) => {
-  if (!userToken) {
-    if (typeof window !== 'undefined') {
-      userToken = localStorage.getItem('user_auth_token');
-    }
-    if (!userToken) return false;
-  }
-  
   if (authInitialized && auth.currentUser) return true;
   if (authPromise) return authPromise;
 
   authPromise = (async () => {
     try {
-      const response = await fetch('https://live.atdmoney.com/api/user/firebase/token', {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${userToken}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!response.ok) return false;
-
-      const data = await response.json();
-      const firebaseToken = data.token || data.data?.token;
+      const data = await userApi.get('/user/firebase/token');
+      const firebaseToken = data?.token || data?.data?.token;
       
       if (!firebaseToken) return false;
       

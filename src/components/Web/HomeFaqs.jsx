@@ -8,7 +8,7 @@ export default function HomeFaqs() {
   const [activeIndex, setActiveIndex] = useState(null);
 
   return (
-    <section aria-labelledby="home-faq-heading" className="bg-[#f4faf8] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+    <section aria-labelledby="home-faq-heading" className="bg-[#fff6ee] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
         <div className="lg:pt-5">
           <span className="inline-flex rounded-full bg-teal-100 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-teal-800">

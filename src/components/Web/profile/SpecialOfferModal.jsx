@@ -46,7 +46,7 @@ const SpecialOfferModal = ({
       >
         {/* Sticky Header */}
         <div className="sticky top-0 z-20 rounded-t-2xl">
-          <div className="relative px-5 pt-5 pb-6 bg-gradient-to-br from-[#1e1b4b] via-[#3a1763] to-[#581c87] rounded-t-2xl overflow-hidden">
+          <div className="relative px-5 pt-5 pb-6 bg-gradient-to-br from-[#3a0c0c] via-[#3a0c0c] to-[#681f13] rounded-t-2xl overflow-hidden">
             <div className="absolute -top-8 -right-6 w-28 h-28 rounded-full bg-fuchsia-500/20 blur-2xl" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.15),transparent_45%)]" />
             
@@ -211,7 +211,7 @@ const SpecialOfferModal = ({
         <div className="sticky bottom-0 z-20 bg-white px-5 py-4 border-t border-slate-100 rounded-b-2xl">
           <button
             onClick={onProceedToPay}
-            className="group w-full cursor-pointer py-3.5 bg-gradient-to-r from-[#1e1b4b] via-[#3a1763] to-[#581c87] text-white font-semibold rounded-xl flex items-center justify-center gap-1.5 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 transition-opacity"
+            className="group w-full cursor-pointer py-3.5 bg-gradient-to-r from-[#3a0c0c] via-[#3a0c0c] to-[#681f13] text-white font-semibold rounded-xl flex items-center justify-center gap-1.5 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 transition-opacity"
           >
             Proceed to Pay Now ✨
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Gift, Sparkles, ArrowRight } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { TokenManager } from '@/utils/tokenManager';
+import { userRequest } from '@/utils/userAxiosInstance';
 import SpecialOfferModal from './SpecialOfferModal';
 
 const PAYMENT_STEPS = [
@@ -42,19 +43,14 @@ const SpecialOfferSection = ({ user, userId, onPayNow }) => {
     setError(null);
 
     try {
-      const tokenData = TokenManager.getToken();
-      const token = tokenData?.token || localStorage.getItem('access_token') || localStorage.getItem('user_auth_token');
-
-      if (!token) {
+      // The session is the HttpOnly cookie; this only checks that a login happened.
+      if (!TokenManager.hasUserSession()) {
         setError('Please log in again to view your offer.');
         return;
       }
 
-      const response = await fetch(`https://live.atdmoney.com/api/user/settlement/${resolvedUserId}`, {
-        method: 'GET',
-        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
-      });
-      const data = await response.json();
+      const response = await userRequest({ method: 'GET', url: `/user/settlement/${resolvedUserId}` });
+      const data = response.data || {};
 
       if (response.ok && data.success) {
         setSettlementData(data.data);
@@ -184,10 +180,10 @@ const SpecialOfferSection = ({ user, userId, onPayNow }) => {
           height: 110px;
           border-radius: 50%;
           background: ${isFullWaiver 
-            ? 'linear-gradient(135deg, #60a5fa, #3b82f6, #60a5fa)' 
+            ? 'linear-gradient(135deg, #f28c38, #e3680c, #f28c38)' 
             : 'linear-gradient(135deg, #fbbf24, #f59e0b, #fbbf24)'};
           box-shadow: ${isFullWaiver 
-            ? '0 0 30px rgba(59, 130, 246, 0.4)' 
+            ? '0 0 30px rgba(227, 104, 12, 0.4)' 
             : '0 0 30px rgba(251, 191, 36, 0.4)'};
           animation: atdPulse 2.5s ease-in-out infinite;
           flex-shrink: 0;
@@ -198,7 +194,7 @@ const SpecialOfferSection = ({ user, userId, onPayNow }) => {
           align-items: center;
           justify-content: center;
           text-align: center;
-          color: ${isFullWaiver ? '#ffffff' : '#1e1b4b'};
+          color: ${isFullWaiver ? '#ffffff' : '#3a0c0c'};
           font-weight: 700;
           line-height: 1.2;
           width: 100%;
@@ -248,7 +244,7 @@ const SpecialOfferSection = ({ user, userId, onPayNow }) => {
       `}</style>
 
       {/* Sidebar offer card */}
-      <div className="relative my-2 rounded-2xl overflow-hidden shadow-[0_10px_30px_-10px_rgba(67,20,120,0.55)] bg-gradient-to-br from-[#1e1b4b] via-[#3a1763] to-[#581c87]">
+      <div className="relative my-2 rounded-2xl overflow-hidden shadow-[0_10px_30px_-10px_rgba(58,12,12,0.55)] bg-gradient-to-br from-[#3a0c0c] via-[#3a0c0c] to-[#681f13]">
         <div className="absolute -top-10 -right-8 w-32 h-32 rounded-full bg-fuchsia-800/20 blur-2xl atd-glow" />
         <div
           className="absolute -bottom-10 -left-8 w-28 h-28 rounded-full bg-amber-400/10 blur-2xl atd-glow"

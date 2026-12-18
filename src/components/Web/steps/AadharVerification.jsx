@@ -178,7 +178,7 @@ function AadharVerification() {
 
 
     return (
-        <div className="bg-gradient-to-r from-[#e0f2fe] to-[#f3e5f5] min-h-screen flex flex-col items-center justify-center p-4">
+        <div className="bg-gradient-to-r from-[#ffead5] to-[#ffe4db] min-h-screen flex flex-col items-center justify-center p-4">
             <div className="w-full max-w-lg">
                 {!otpSent ? (
                     <AadharInput

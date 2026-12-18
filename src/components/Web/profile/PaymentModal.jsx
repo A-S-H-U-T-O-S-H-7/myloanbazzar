@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { X, Info, CheckCircle, XCircle, Loader, Calendar, Banknote, Clock, AlertCircle, CreditCard, TrendingUp, Wallet, ChevronDown, ChevronUp, QrCode, Building, Smartphone, Landmark, Copy, Check } from 'lucide-react';
 import { useCashfree } from '@/hooks/useCashfree';
 import { TokenManager } from '@/utils/tokenManager';
+import { userRequest } from '@/utils/userAxiosInstance';
 import toast from 'react-hot-toast';
 import Image from 'next/image';
 
@@ -32,18 +33,6 @@ const PaymentModal = ({ isOpen, onClose, applicationId, router }) => {
     };
   };
 
-  const getAuthHeaders = () => {
-    const tokenData = TokenManager.getToken();
-    if (!tokenData.token) {
-      throw new Error('No auth token');
-    }
-    return {
-      'Accept': 'application/json',
-      'Authorization': `Bearer ${tokenData.token}`,
-      'Content-Type': 'application/json'
-    };
-  };
-
   useEffect(() => {
     if (isOpen) {
       isOpeningRef.current = true;
@@ -66,10 +55,8 @@ const PaymentModal = ({ isOpen, onClose, applicationId, router }) => {
   const fetchPaymentDetails = async () => {
     try {
       setLoading(true);
-      const response = await fetch(
-        `https://live.atdmoney.com/api/user/cashfree/initiate/${applicationId}`,
-        { method: 'GET', headers: getAuthHeaders() }
-      );
+      // Cookie session (HttpOnly); 401 only after the refresh also failed.
+      const response = await userRequest({ method: 'GET', url: `/user/cashfree/initiate/${applicationId}` });
 
       if (response.status === 401) {
         TokenManager.clearAllTokens();
@@ -78,7 +65,7 @@ const PaymentModal = ({ isOpen, onClose, applicationId, router }) => {
         return;
       }
 
-      const data = await response.json();
+      const data = response.data || {};
       if (data.success) {
       setPaymentDetails({
         ...data.data,
@@ -100,13 +87,7 @@ const PaymentModal = ({ isOpen, onClose, applicationId, router }) => {
   const fetchQRCode = async () => {
     try {
       setQrLoading(true);
-      const response = await fetch(
-        `https://live.atdmoney.com/api/user/upi-payment-qr/${applicationId}`,
-        { 
-          method: 'GET', 
-          headers: getAuthHeaders()
-        }
-      );
+      const response = await userRequest({ method: 'GET', url: `/user/upi-payment-qr/${applicationId}` });
 
       if (response.status === 401) {
         TokenManager.clearAllTokens();
@@ -115,7 +96,7 @@ const PaymentModal = ({ isOpen, onClose, applicationId, router }) => {
         return;
       }
 
-      const data = await response.json();
+      const data = response.data || {};
       if (data.success) {
         setQrCodeData(data.qr_code);
         setUpiDetails(data.upi_link);
@@ -203,16 +184,13 @@ const PaymentModal = ({ isOpen, onClose, applicationId, router }) => {
         platform: 'Desktop'
       };
 
-      const orderResponse = await fetch(
-        'https://live.atdmoney.com/api/user/cashfree/create-order',
-        {
-          method: 'POST',
-          headers: getAuthHeaders(),
-          body: JSON.stringify(orderData)
-        }
-      );
+      const orderResponse = await userRequest({
+        method: 'POST',
+        url: '/user/cashfree/create-order',
+        data: orderData
+      });
 
-      const orderResult = await orderResponse.json();
+      const orderResult = orderResponse.data || {};
 
       if (!orderResult.success) {
         throw new Error(orderResult.message || 'Failed to create order');

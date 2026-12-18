@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FaSignature } from 'react-icons/fa';
-import { TokenManager } from '@/utils/tokenManager';
+import { userRequest } from '@/utils/userAxiosInstance';
 
 const DigitalLoanAgreement = ({ enabled, completed, user, VerificationIcon, VerificationButton }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -17,29 +17,17 @@ const DigitalLoanAgreement = ({ enabled, completed, user, VerificationIcon, Veri
     setError(null);
 
     try {
-      const tokenData = TokenManager.getToken();
-      const userToken = tokenData.token;
-      
-      if (!userToken) {
+      // Cookie session (HttpOnly)
+      const response = await userRequest({
+        method: "GET",
+        url: `/user/loan-agreement/leegality/${user.application_id}`
+      });
+
+      if (response.status === 401) {
         throw new Error('Please login again');
       }
 
-      const myHeaders = new Headers();
-      myHeaders.append("Accept", "application/json");
-      myHeaders.append("Authorization", `Bearer ${userToken}`);
-
-      const requestOptions = {
-        method: "GET",
-        headers: myHeaders,
-        redirect: "follow"
-      };
-
-      const response = await fetch(
-        `https://live.atdmoney.com/api/user/loan-agreement/leegality/${user.application_id}`, 
-        requestOptions
-      );
-      
-      const result = await response.json();
+      const result = response.data || {};
 
       if (result.success && result.url) {
         setEsignUrl(result.url);
@@ -59,21 +47,13 @@ const DigitalLoanAgreement = ({ enabled, completed, user, VerificationIcon, Veri
 
   const checkAgreementStatus = async () => {
     try {
-      const tokenData = TokenManager.getToken();
-      const userToken = tokenData.token;
-      
       const interval = setInterval(async () => {
-        const response = await fetch(
-          `https://live.atdmoney.com/api/user/loan-agreement/status/${user.application_id}`,
-          {
-            headers: {
-              'Authorization': `Bearer ${userToken}`,
-              'Accept': 'application/json'
-            }
-          }
-        );
+        const response = await userRequest({
+          method: 'GET',
+          url: `/user/loan-agreement/status/${user.application_id}`
+        });
         
-        const result = await response.json();
+        const result = response.data || {};
         
         if (result.success && result.agreement_status === 1) {
           clearInterval(interval);

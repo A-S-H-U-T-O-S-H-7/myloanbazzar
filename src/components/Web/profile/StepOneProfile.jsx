@@ -59,8 +59,8 @@ export default function StepOneProfile({ user, router, logout }) {
         
         {/* Curved lines */}
         <svg className="absolute top-0 left-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0,100 Q150,50 300,100 T600,100" stroke="rgba(99, 102, 241, 0.1)" strokeWidth="2" fill="none"/>
-          <path d="M100,200 Q250,150 400,200 T700,200" stroke="rgba(139, 92, 246, 0.1)" strokeWidth="2" fill="none"/>
+          <path d="M0,100 Q150,50 300,100 T600,100" stroke="rgba(228, 58, 19, 0.1)" strokeWidth="2" fill="none"/>
+          <path d="M100,200 Q250,150 400,200 T700,200" stroke="rgba(227, 104, 12, 0.1)" strokeWidth="2" fill="none"/>
         </svg>
       </div>
 

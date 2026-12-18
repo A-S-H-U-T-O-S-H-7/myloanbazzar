@@ -210,7 +210,7 @@ function MobileLogin() {
     };
 
     return (
-        <div className="bg-gradient-to-r from-[#e0f2fe] to-[#f3e5f5] px-4 md:px-20 min-h-screen flex items-center justify-center">
+        <div className="bg-gradient-to-r from-[#ffead5] to-[#ffe4db] px-4 md:px-20 min-h-screen flex items-center justify-center">
             <div className="py-8 flex flex-col lg:flex-row gap-15 items-center justify-between w-full max-w-7xl">
                 {/* Left Section: Text and Image */}
                 <div className="w-full order-2 lg:order-1 px-4">

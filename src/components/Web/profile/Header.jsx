@@ -18,15 +18,10 @@ export default function Header({ user, isRefreshing, onLogout }) {
   const profileMenuRef = useRef(null);
   const unsubscribeRef = useRef(null);
 
-  const getUserToken = () => {
-    if (typeof window === 'undefined') return null;
-    const userToken = localStorage.getItem('user_auth_token');
-    if (userToken && userToken.length > 20) return userToken;
-    
-    const tokenData = TokenManager.getToken();
-    if (tokenData.token && tokenData.type === 'user') return tokenData.token;
-    
-    return null;
+  // True for a logged-in customer (HttpOnly cookie session), not for CRM staff viewing a profile.
+  const hasCustomerSession = () => {
+    if (typeof window === 'undefined') return false;
+    return TokenManager.hasUserSession() && !TokenManager.isAdminView();
   };
 
   useEffect(() => {
@@ -43,10 +38,9 @@ export default function Header({ user, isRefreshing, onLogout }) {
 
     const initFirebaseAndListen = async () => {
       try {
-        const userToken = getUserToken();
-        if (!userToken) return;
+        if (!hasCustomerSession()) return;
 
-        const authSuccess = await initializeFirebaseAuth(userToken);
+        const authSuccess = await initializeFirebaseAuth();
         if (!isMounted || !authSuccess) return;
 
         const unsubscribe = FirebaseNotificationService.subscribeToUserNotifications(
@@ -150,11 +144,11 @@ export default function Header({ user, isRefreshing, onLogout }) {
           <svg className="absolute top-0 left-0 w-full h-full opacity-20" viewBox="0 0 1200 120" preserveAspectRatio="none">
             <defs>
               <linearGradient id="headerWave" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#3b82f6" />
-                <stop offset="20%" stopColor="#06b6d4" />
-                <stop offset="40%" stopColor="#10b981" />
-                <stop offset="60%" stopColor="#8b5cf6" />
-                <stop offset="80%" stopColor="#ec4899" />
+                <stop offset="0%" stopColor="#e3680c" />
+                <stop offset="20%" stopColor="#e2a805" />
+                <stop offset="40%" stopColor="#e3680c" />
+                <stop offset="60%" stopColor="#e43a13" />
+                <stop offset="80%" stopColor="#e43a13" />
                 <stop offset="100%" stopColor="#f59e0b" />
               </linearGradient>
             </defs>
@@ -165,7 +159,7 @@ export default function Header({ user, isRefreshing, onLogout }) {
         <div className="relative px-4 md:px-8 lg:px-12 py-4 flex justify-between items-center">
           <div className="flex items-center space-x-3 md:space-x-4">
             <div className="flex-shrink-0">
-              <img src="/atdlogo.png" alt="ATD Finance Logo" className="w-10 h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 object-contain" />
+              <img src="/myloanbazar_logo.png" alt="MyLoan Bazar logo" className="w-10 h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 object-contain" />
             </div>
             <div className="flex flex-col">
               <h1 className="text-xl md:text-2xl lg:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-500 via-cyan-400 to-teal-400 drop-shadow-sm">

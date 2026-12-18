@@ -2,7 +2,7 @@
 import React, { useState, useCallback, useRef } from "react";
 import { Formik, Form, Field } from "formik";
 import { BeatLoader } from "react-spinners";
-import { ChevronLeft, Mail ,Check, X} from "lucide-react";
+import { ArrowRight, Building2, CalendarDays, Check, ChevronLeft, CreditCard, Fingerprint, IndianRupee, Lock, Smartphone, User, X } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from "@/lib/firebase";
@@ -14,7 +14,7 @@ import InputField from "./InputField";
 import { EmailVerification } from "./EmailVerification";
 import { TermsAndConditions } from "./TermsAndConditions";
 import { ErrorToast } from "./ErrorToast";
-import { FormLayout } from "./FormLayout";
+import { FormLayout, FormSection } from "./FormLayout";
 import { RegistrationValidationSchema, formatPanNumber, formatAadharNumber, formatMobileNumber } from "./ValidationSchema";
 
 // Custom DatePicker Component with portal for proper z-index
@@ -34,18 +34,23 @@ const DOBDatePicker = ({ field, form, ...props }) => {
   const hasSuccess = form.touched[field.name] && field.value && !form.errors[field.name];
 
   return (
-    <div className="mb-3 relative group z-10">
-      <label className="block text-sm font-medium text-gray-700 mb-1.5">
-        {props.label} <span className="text-red-500">*</span>
+    <div className="mb-4 relative group z-10">
+      <label htmlFor={field.name} className="block text-[13px] font-semibold text-slate-700 mb-1.5">
+        {props.label} <span className="text-[#E43A13]">*</span>
       </label>
-      <div className={`relative flex items-center px-4 rounded-xl bg-white/70 backdrop-blur-sm border shadow-sm transition-all duration-200 focus-within:ring-2 focus-within:ring-offset-1 ${
+      <div className={`relative flex h-12 items-center gap-3 px-3.5 rounded-xl bg-white border shadow-sm transition-all duration-200 focus-within:ring-4 ${
         hasError ? 
-          "border-red-400 ring-red-200 focus-within:ring-red-200" : 
+          "border-red-400 focus-within:ring-red-100" : 
           hasSuccess ? 
-            "border-emerald-400 ring-emerald-200 focus-within:ring-emerald-200" : 
-            "border-gray-300 ring-transparent focus-within:ring-blue-200 focus-within:border-blue-400"
+            "border-green-500 focus-within:ring-green-100" : 
+            "border-[#EADBCF] hover:border-[#E8B48C] focus-within:border-[#E3680C] focus-within:ring-[#E3680C]/15"
       }`}>
+        <CalendarDays
+          aria-hidden="true"
+          className={`w-[18px] h-[18px] flex-shrink-0 transition-colors ${hasError ? "text-red-400" : "text-[#E3680C]/60 group-focus-within:text-[#E3680C]"}`}
+        />
         <DatePicker
+          id={field.name}
           selected={field.value ? new Date(field.value) : null}
           onChange={handleChange}
           maxDate={new Date(new Date().setFullYear(new Date().getFullYear() - 18))}
@@ -56,7 +61,7 @@ const DOBDatePicker = ({ field, form, ...props }) => {
           yearDropdownItemNumber={100}
           scrollableYearDropdown
           dateFormat="dd/MM/yyyy"
-          className="w-full bg-transparent h-12 outline-none text-gray-700 placeholder-gray-400 text-sm cursor-pointer"
+          className="w-full bg-transparent h-11 outline-none text-slate-800 placeholder-slate-400 text-sm cursor-pointer"
           placeholderText="Select your date of birth"
           name={field.name}
           withPortal
@@ -68,11 +73,11 @@ const DOBDatePicker = ({ field, form, ...props }) => {
         {form.touched[field.name] && field.value && (
           hasError ? 
             <X className="w-5 h-5 text-red-400 flex-shrink-0" /> : 
-            <Check className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+            <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
         )}
       </div>
       {hasError && (
-        <p className="text-red-500 text-xs mt-1 ml-1">{form.errors[field.name]}</p>
+        <p className="text-red-500 text-xs mt-1.5 ml-1">{form.errors[field.name]}</p>
       )}
     </div>
   );
@@ -343,19 +348,22 @@ const BasicRegistrationForm = ({ onNext, onError, userData, onBack }) => {
           const isFormReady = isValid && values.agreeToTerms && isEmailVerified && allFieldsFilled && !hasApiErrors;
           
           return (
-            <Form className="py-5 px-3 md:p-8 bg-white/80 backdrop-blur-xl border border-white/40 shadow-xl shadow-emerald-300/20 rounded-3xl">
-              <div className="text-center mb-6">
-                <img src="/atdlogo.png" alt="Logo" className="mx-auto w-16 h-16 mb-3 shadow-md rounded-xl bg-white p-2" />
-                <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome to ATD Money</h1>
-                <p className="text-gray-600">Instant Loan from ₹3,000 to ₹50,000</p>
-                <p className="text-blue-600 font-medium mt-2">Create your account to get started</p>
+            <Form className="space-y-7">
+              <div>
+                <h2 className="text-2xl md:text-[28px] font-extrabold text-[#3A0C0C] tracking-tight">
+                  Create your account
+                </h2>
+                <p className="mt-1.5 text-sm text-slate-500">
+                  Fill in your details exactly as they appear on your PAN card.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <FormSection step={1} title="Personal details">
                 <InputField 
                   name="firstName" 
                   label="First Name (As per Pancard)"
                   placeholder="Enter your first name" 
+                  icon={User}
                   maxLength={50}
                   mobileCheckStatus={mobileCheckStatus}
                   panCheckStatus={panCheckStatus}
@@ -369,6 +377,7 @@ const BasicRegistrationForm = ({ onNext, onError, userData, onBack }) => {
                   name="lastName" 
                   label="Last Name (As per Pancard)"
                   placeholder="Enter your last name" 
+                  icon={User}
                   maxLength={50}
                   mobileCheckStatus={mobileCheckStatus}
                   panCheckStatus={panCheckStatus}
@@ -378,10 +387,17 @@ const BasicRegistrationForm = ({ onNext, onError, userData, onBack }) => {
                   debouncedMobileCheck={debouncedMobileCheck}
                   debouncedPanCheck={debouncedPanCheck}
                 />
+                <Field 
+                  name="dob" 
+                  label="Date of Birth"
+                  component={DOBDatePicker}
+                />
                 <InputField 
                   name="phoneNumber" 
                   label="Mobile Number"
                   placeholder="Enter 10-digit mobile number" 
+                  icon={Smartphone}
+                  inputMode="numeric"
                   formatFunction={formatMobileNumber} 
                   maxLength={10}
                   showMobileWarning={true}
@@ -393,10 +409,14 @@ const BasicRegistrationForm = ({ onNext, onError, userData, onBack }) => {
                   debouncedMobileCheck={debouncedMobileCheck}
                   debouncedPanCheck={debouncedPanCheck}
                 />
+              </FormSection>
+
+              <FormSection step={2} title="KYC details">
                 <InputField 
                   name="panNumber" 
                   label="PAN Number"
                   placeholder="ABCDE1234F" 
+                  icon={CreditCard}
                   formatFunction={formatPanNumber} 
                   maxLength={10}
                   mobileCheckStatus={mobileCheckStatus}
@@ -411,6 +431,8 @@ const BasicRegistrationForm = ({ onNext, onError, userData, onBack }) => {
                   name="aadharNumber" 
                   label="Aadhar Number"
                   placeholder="Enter 12-digit Aadhar number" 
+                  icon={Fingerprint}
+                  inputMode="numeric"
                   formatFunction={formatAadharNumber} 
                   maxLength={12}
                   mobileCheckStatus={mobileCheckStatus}
@@ -421,18 +443,14 @@ const BasicRegistrationForm = ({ onNext, onError, userData, onBack }) => {
                   debouncedMobileCheck={debouncedMobileCheck}
                   debouncedPanCheck={debouncedPanCheck}
                 />
-                
-                {/* Enhanced Date of Birth Field with React DatePicker */}
-                <Field 
-                  name="dob" 
-                  label="Date of Birth"
-                  component={DOBDatePicker}
-                />
-                
+              </FormSection>
+
+              <FormSection step={3} title="Employment details">
                 <InputField 
                   name="companyName" 
                   label="Company Name"
                   placeholder="Enter your company name"
+                  icon={Building2}
                   mobileCheckStatus={mobileCheckStatus}
                   panCheckStatus={panCheckStatus}
                   setMobileCheckStatus={setMobileCheckStatus}
@@ -445,6 +463,7 @@ const BasicRegistrationForm = ({ onNext, onError, userData, onBack }) => {
                   name="netSalary" 
                   label="Net Monthly Salary"
                   placeholder="Enter amount in rupees" 
+                  icon={IndianRupee}
                   type="number"
                   mobileCheckStatus={mobileCheckStatus}
                   panCheckStatus={panCheckStatus}
@@ -454,48 +473,57 @@ const BasicRegistrationForm = ({ onNext, onError, userData, onBack }) => {
                   debouncedMobileCheck={debouncedMobileCheck}
                   debouncedPanCheck={debouncedPanCheck}
                 />
-              </div>
+              </FormSection>
 
-              <TermsAndConditions />
-              
-              <EmailVerification 
-                isEmailVerified={isEmailVerified} 
-                verifiedEmail={verifiedEmail} 
-                googleLoading={googleLoading} 
-                handleGoogleVerify={() => handleGoogleVerify(setFieldValue)} 
-              />
+              <FormSection step={4} title="Verify &amp; agree" columns={false}>
+                <EmailVerification 
+                  isEmailVerified={isEmailVerified} 
+                  verifiedEmail={verifiedEmail} 
+                  googleLoading={googleLoading} 
+                  handleGoogleVerify={() => handleGoogleVerify(setFieldValue)} 
+                />
+                <TermsAndConditions />
+              </FormSection>
 
-              <div className="flex flex-col sm:flex-row gap-4">
-                <button
-                  type="button"
-                  onClick={onBack}
-                  className="flex items-center justify-center gap-2 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-all duration-200 border border-gray-200"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Back
-                </button>
-                
-                <button
-                  type="submit"
-                  disabled={loading || !isFormReady}
-                  className={`flex-1 py-4 rounded-xl font-semibold transition-all duration-300 text-base flex items-center justify-center gap-2 ${
-                    loading || !isFormReady
-                      ? "bg-gray-300 text-gray-500 cursor-not-allowed border border-gray-300" 
-                      : "bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:shadow-xl cursor-pointer hover:from-emerald-600 hover:to-teal-700 border border-emerald-500"
-                  }`}
-                >
-                  {loading ? (
-                    <>
-                      <BeatLoader color="#fff" size={8}/>
-                      <span>Processing...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Sign Up Now</span>
-                      <Mail className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
+              <div>
+                <div className="flex flex-col-reverse sm:flex-row gap-3">
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-slate-700 rounded-xl font-semibold border border-[#EADBCF] hover:border-[#E3680C] hover:text-[#E3680C] transition-all duration-200"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Back
+                  </button>
+                  
+                  <button
+                    type="submit"
+                    disabled={loading || !isFormReady}
+                    className={`group flex-1 py-4 rounded-xl font-bold transition-all duration-300 text-base flex items-center justify-center gap-2 ${
+                      loading || !isFormReady
+                        ? "bg-slate-200 text-slate-400 cursor-not-allowed" 
+                        : "bg-gradient-to-r from-[#E3680C] to-[#E43A13] text-white shadow-lg shadow-[#E3680C]/30 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#E3680C]/40 cursor-pointer"
+                    }`}
+                  >
+                    {loading ? (
+                      <>
+                        <BeatLoader color="#fff" size={8}/>
+                        <span>Processing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Sign Up Now</span>
+                        <ArrowRight className="w-5 h-5 transition-transform group-enabled:group-hover:translate-x-1" />
+                      </>
+                    )}
+                  </button>
+                </div>
+                {!loading && !isFormReady && (
+                  <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-slate-500">
+                    <Lock className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                    Fill in every field, verify your email and accept the terms to continue.
+                  </p>
+                )}
               </div>
             </Form>
           );

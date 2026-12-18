@@ -164,3 +164,73 @@ p, span, div, li, a, button, input, textarea {
   color: #6b7280 !important;
   font-weight: 500 !important;
 }
+
+/* ------------------------------------------------------------------
+   MyLoan Bazar brand colours, taken from the logo:
+   orange #E3680C, red-orange #E43A13, gold #F8C503, dark brown #3A0C0C.
+
+   Used by the public website and customer pages (their layouts render an
+   element with class "brand-theme"); the CRM keeps its own colours.
+   The old accent colours are mapped onto the brand ones, so existing classes
+   such as bg-teal-500 or from-blue-600 show the brand colours. Green, red,
+   amber, yellow and gray (success, error, rating and neutral colours) are
+   unchanged. Set on <body> so modals rendered in portals are covered too.
+   ------------------------------------------------------------------ */
+body:has(.brand-theme) {
+  /* orange scale */
+  --brand-orange-50: #FFF6EE;
+  --brand-orange-100: #FFEAD5;
+  --brand-orange-200: #FED0A8;
+  --brand-orange-300: #FCAF72;
+  --brand-orange-400: #F28C38;
+  --brand-orange-500: #E3680C;
+  --brand-orange-600: #C95509;
+  --brand-orange-700: #A6430B;
+  --brand-orange-800: #843610;
+  --brand-orange-900: #682B10;
+  --brand-orange-950: #3A0C0C;
+  /* red scale */
+  --brand-red-50: #FFF4F0;
+  --brand-red-100: #FFE4DB;
+  --brand-red-200: #FFC6B3;
+  --brand-red-300: #FC9E82;
+  --brand-red-400: #F26E4C;
+  --brand-red-500: #E43A13;
+  --brand-red-600: #C42F0E;
+  --brand-red-700: #A1270F;
+  --brand-red-800: #812312;
+  --brand-red-900: #681F13;
+  --brand-red-950: #3A0C0C;
+  /* gold scale */
+  --brand-gold-50: #FFFCE8;
+  --brand-gold-100: #FFF6C2;
+  --brand-gold-200: #FEEB86;
+  --brand-gold-300: #FCDA48;
+  --brand-gold-400: #F8C503;
+  --brand-gold-500: #E2A805;
+  --brand-gold-600: #BC8304;
+  --brand-gold-700: #965F08;
+  --brand-gold-800: #7B4B0D;
+  --brand-gold-900: #683E10;
+  --brand-gold-950: #3D2105;
+  /* teal -> orange */
+  --color-teal-50: var(--brand-orange-50); --color-teal-100: var(--brand-orange-100); --color-teal-200: var(--brand-orange-200); --color-teal-300: var(--brand-orange-300); --color-teal-400: var(--brand-orange-400); --color-teal-500: var(--brand-orange-500); --color-teal-600: var(--brand-orange-600); --color-teal-700: var(--brand-orange-700); --color-teal-800: var(--brand-orange-800); --color-teal-900: var(--brand-orange-900); --color-teal-950: var(--brand-orange-950);
+  /* emerald -> orange */
+  --color-emerald-50: var(--brand-orange-50); --color-emerald-100: var(--brand-orange-100); --color-emerald-200: var(--brand-orange-200); --color-emerald-300: var(--brand-orange-300); --color-emerald-400: var(--brand-orange-400); --color-emerald-500: var(--brand-orange-500); --color-emerald-600: var(--brand-orange-600); --color-emerald-700: var(--brand-orange-700); --color-emerald-800: var(--brand-orange-800); --color-emerald-900: var(--brand-orange-900); --color-emerald-950: var(--brand-orange-950);
+  /* blue -> orange */
+  --color-blue-50: var(--brand-orange-50); --color-blue-100: var(--brand-orange-100); --color-blue-200: var(--brand-orange-200); --color-blue-300: var(--brand-orange-300); --color-blue-400: var(--brand-orange-400); --color-blue-500: var(--brand-orange-500); --color-blue-600: var(--brand-orange-600); --color-blue-700: var(--brand-orange-700); --color-blue-800: var(--brand-orange-800); --color-blue-900: var(--brand-orange-900); --color-blue-950: var(--brand-orange-950);
+  /* sky -> orange */
+  --color-sky-50: var(--brand-orange-50); --color-sky-100: var(--brand-orange-100); --color-sky-200: var(--brand-orange-200); --color-sky-300: var(--brand-orange-300); --color-sky-400: var(--brand-orange-400); --color-sky-500: var(--brand-orange-500); --color-sky-600: var(--brand-orange-600); --color-sky-700: var(--brand-orange-700); --color-sky-800: var(--brand-orange-800); --color-sky-900: var(--brand-orange-900); --color-sky-950: var(--brand-orange-950);
+  /* indigo -> red */
+  --color-indigo-50: var(--brand-red-50); --color-indigo-100: var(--brand-red-100); --color-indigo-200: var(--brand-red-200); --color-indigo-300: var(--brand-red-300); --color-indigo-400: var(--brand-red-400); --color-indigo-500: var(--brand-red-500); --color-indigo-600: var(--brand-red-600); --color-indigo-700: var(--brand-red-700); --color-indigo-800: var(--brand-red-800); --color-indigo-900: var(--brand-red-900); --color-indigo-950: var(--brand-red-950);
+  /* purple -> red */
+  --color-purple-50: var(--brand-red-50); --color-purple-100: var(--brand-red-100); --color-purple-200: var(--brand-red-200); --color-purple-300: var(--brand-red-300); --color-purple-400: var(--brand-red-400); --color-purple-500: var(--brand-red-500); --color-purple-600: var(--brand-red-600); --color-purple-700: var(--brand-red-700); --color-purple-800: var(--brand-red-800); --color-purple-900: var(--brand-red-900); --color-purple-950: var(--brand-red-950);
+  /* violet -> red */
+  --color-violet-50: var(--brand-red-50); --color-violet-100: var(--brand-red-100); --color-violet-200: var(--brand-red-200); --color-violet-300: var(--brand-red-300); --color-violet-400: var(--brand-red-400); --color-violet-500: var(--brand-red-500); --color-violet-600: var(--brand-red-600); --color-violet-700: var(--brand-red-700); --color-violet-800: var(--brand-red-800); --color-violet-900: var(--brand-red-900); --color-violet-950: var(--brand-red-950);
+  /* fuchsia -> red */
+  --color-fuchsia-50: var(--brand-red-50); --color-fuchsia-100: var(--brand-red-100); --color-fuchsia-200: var(--brand-red-200); --color-fuchsia-300: var(--brand-red-300); --color-fuchsia-400: var(--brand-red-400); --color-fuchsia-500: var(--brand-red-500); --color-fuchsia-600: var(--brand-red-600); --color-fuchsia-700: var(--brand-red-700); --color-fuchsia-800: var(--brand-red-800); --color-fuchsia-900: var(--brand-red-900); --color-fuchsia-950: var(--brand-red-950);
+  /* pink -> red */
+  --color-pink-50: var(--brand-red-50); --color-pink-100: var(--brand-red-100); --color-pink-200: var(--brand-red-200); --color-pink-300: var(--brand-red-300); --color-pink-400: var(--brand-red-400); --color-pink-500: var(--brand-red-500); --color-pink-600: var(--brand-red-600); --color-pink-700: var(--brand-red-700); --color-pink-800: var(--brand-red-800); --color-pink-900: var(--brand-red-900); --color-pink-950: var(--brand-red-950);
+  /* cyan -> gold */
+  --color-cyan-50: var(--brand-gold-50); --color-cyan-100: var(--brand-gold-100); --color-cyan-200: var(--brand-gold-200); --color-cyan-300: var(--brand-gold-300); --color-cyan-400: var(--brand-gold-400); --color-cyan-500: var(--brand-gold-500); --color-cyan-600: var(--brand-gold-600); --color-cyan-700: var(--brand-gold-700); --color-cyan-800: var(--brand-gold-800); --color-cyan-900: var(--brand-gold-900); --color-cyan-950: var(--brand-gold-950);
+}

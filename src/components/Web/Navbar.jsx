@@ -90,10 +90,10 @@ function Navbar() {
   <Link href="/">
           <div className="flex items-center">
             <Image
-              src="/atdlogo.png"
+              src="/myloanbazar_logo.png"
               alt="logo"
-              width={280}
-              height={280}
+              width={246}
+              height={282}
               className="w-12 md:w-19 hover:scale-105 transition-transform duration-300"
             />
           </div>
@@ -209,10 +209,10 @@ function Navbar() {
                     >
                       <div className="flex flex-col items-center gap-3">
                         <Image
-                          src="/atdlogo.png"
+                          src="/myloanbazar_logo.png"
                           alt="app logo"
-                          width={380}
-                          height={380}
+                          width={246}
+                          height={282}
                           className="w-32 mb-2"
                         />
                         {/* <Link
@@ -294,10 +294,10 @@ function Navbar() {
               <div className="flex flex-col p-6 h-full">
                 <div className="flex justify-between items-center mb-8 mt-2">
                   <Image
-                    src="/atdlogo.png"
+                    src="/myloanbazar_logo.png"
                     alt="logo"
-                    width={80}
-                    height={80}
+                    width={246}
+                    height={282}
                     className="w-14"
                   />
                   <span className="font-bold text-[17px] text-teal-700">ATD MONEY</span>

@@ -23,8 +23,8 @@ function ReferBlock({user}) {
         {/* Logo - Absolute positioned in top right */}
         <div className="absolute top-4 right-4 z-20">
           <img 
-            src="/atdlogo.png" 
-            alt="ATD Finance Logo" 
+            src="/myloanbazar_logo.png" 
+            alt="MyLoan Bazar logo" 
             className="w-12 h-12 md:h-18 md:w-18 bg-white rounded-full object-contain drop-shadow-lg"
           />
         </div>
@@ -52,8 +52,8 @@ function ReferBlock({user}) {
                 <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.1"/>
               </linearGradient>
               <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.3"/>
-                <stop offset="100%" stopColor="#0891b2" stopOpacity="0.1"/>
+                <stop offset="0%" stopColor="#e2a805" stopOpacity="0.3"/>
+                <stop offset="100%" stopColor="#bc8304" stopOpacity="0.1"/>
               </linearGradient>
             </defs>
           </svg>
