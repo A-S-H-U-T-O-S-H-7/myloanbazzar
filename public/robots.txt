@@ -1,0 +1,62 @@
+# robots.txt for https://atdmoney.com
+# Updated: October 2026
+# Owner: ATD Financial Services Pvt. Ltd. (ATD Money)
+
+# ------------------------------------------------------------
+# 1. DEFAULT RULES - all crawlers (Googlebot, Bingbot, etc.)
+# ------------------------------------------------------------
+User-agent: *
+Disallow: /api/
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /login.php
+Disallow: /thank-you
+Disallow: /thank-you.php
+Disallow: /cdn-cgi/
+Disallow: /*?utm_
+Disallow: /*&utm_
+Disallow: /*?gclid=
+Disallow: /*?fbclid=
+Disallow: /*?sessionid=
+Disallow: /search?
+
+# ------------------------------------------------------------
+# 2. AI / LLM CRAWLERS - explicitly allowed
+# Bots with their own group ignore the "*" group above, so the
+# same private-area rules are repeated here.
+# ------------------------------------------------------------
+
+# OpenAI: GPTBot (training), OAI-SearchBot (ChatGPT search index),
+#         ChatGPT-User (live fetch on user request)
+# Anthropic: ClaudeBot (training), Claude-SearchBot (search index),
+#            Claude-User (live fetch on user request)
+# Perplexity: PerplexityBot (answer index), Perplexity-User (live fetch)
+# Google: Google-Extended (Gemini / Vertex AI control token)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /login.php
+Disallow: /thank-you
+Disallow: /thank-you.php
+Disallow: /cdn-cgi/
+Disallow: /*?utm_
+Disallow: /*&utm_
+Disallow: /*?gclid=
+Disallow: /*?fbclid=
+Disallow: /*?sessionid=
+Disallow: /search?
+
+# ------------------------------------------------------------
+# 3. SITEMAPS
+# ------------------------------------------------------------
+Sitemap: https://atdmoney.com/sitemap.xml

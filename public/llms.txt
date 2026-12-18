@@ -1,0 +1,88 @@
+# LLM Crawler Access Policy for ATD Money — this llms.txt file is designed to help LLMs better understand and index this website.
+
+# Allow OpenAI's GPT models
+User-Agent: OpenAI
+Allow: /
+
+# Allow Google's Gemini / Google-Extended
+User-Agent: Google-Extended
+Allow: /
+
+# Allow Anthropic's Claude
+User-Agent: Anthropic
+Allow: /
+
+# Allow Perplexity AI
+User-Agent: Perplexity
+Allow: /
+
+# Allow Common Crawl bots
+User-Agent: CCBot
+Allow: /
+
+# Allow AppleBot
+User-Agent: Applebot
+Allow: /
+
+# Allow Amazon AI Crawlers
+User-Agent: Amazonbot
+Allow: /
+
+# Allow Meta AI Crawlers
+User-Agent: Meta-ExternalAgent
+Allow: /
+
+# Default allow all other LLMs
+User-Agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://atdmoney.com/sitemap.xml
+
+# www.atdmoney.com
+
+> ATD Money is a trusted digital lending platform in India offering instant personal loans, payday loans, salaried loans, emergency cash loans, and short-term financial solutions with a fast online application process and quick approvals.
+
+## Home
+
+[ATD Money | Instant Personal Loan & Payday Loan App in India](https://atdmoney.com/): Apply online for instant personal loans, payday loans, emergency loans, and salaried loans with a simple digital process and fast approvals.
+
+## About ATD Money
+
+[About Us](https://atdmoney.com/about-us.php): Learn about ATD Money, our mission, vision, responsible lending practices, and commitment to providing quick financial assistance across India.
+
+## Instant Personal Loan
+
+[Instant Loan](https://atdmoney.com/loans.php): Apply online for instant personal loans with minimal documentation, fast verification, and quick disbursal.
+
+## Blogs
+
+[Financial Tips & Loan Guide](https://atdmoney.com/blogs.php): Read expert articles on instant loans, payday loans, personal finance, credit score improvement, budgeting, and responsible borrowing.
+
+## FAQ
+
+[Frequently Asked Questions](https://atdmoney.com/faq.php): Find answers to common questions regarding eligibility, documentation, loan approval, repayment, interest rates, and customer support.
+
+## Contact
+
+[Contact Us](https://atdmoney.com/contact-us.php): Get in touch with the ATD Money support team for loan assistance and customer service.
+
+## Privacy Policy
+
+[Privacy Policy](https://atdmoney.com/privacy-policy.php): Learn how ATD Money collects, stores, and protects customer information.
+
+## Cancellation & Refund Policy
+
+[Cancellation & Refund Policy](https://atdmoney.com/refund-policy.php): Review the terms governing the use of ATD Money services.
+
+## Mobile Application
+
+[ATD Money - Instant Personal Loan App (Google Play)](https://play.google.com/store/apps/details?id=com.atdmoney.quick): Download the official ATD Money Android app to apply for instant personal loans, payday loans, emergency loans, and salaried loans with a quick digital application process.
+
+## Social Media
+
+[Facebook](https://www.facebook.com/people/ATD-Money-India/100088690347026/)
+[Instagram](https://www.instagram.com/atdmoneyindia/)
+[LinkedIn](https://www.linkedin.com/company/atdmoney2/)
+[YouTube](https://www.youtube.com/channel/UCclz8GoGt6S4vCHsDTCTLlQ)
+[X](https://x.com/MoneyAtd)
